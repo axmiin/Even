@@ -24,11 +24,14 @@ export async function middleware(request: NextRequest) {
   const subdomain = extractSubdomain(host);
 
   if (subdomain) {
+    // Tenant request: public menu, no auth involved.
     const url = request.nextUrl.clone();
     url.pathname = `/sites/${subdomain}${request.nextUrl.pathname}`;
     return NextResponse.rewrite(url);
   }
 
+  // Root domain: refresh the Supabase session on every request,
+  // and gate /dashboard and /admin behind it.
   let response = NextResponse.next();
 
   const supabase = createServerClient(

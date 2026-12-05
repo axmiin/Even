@@ -6,6 +6,24 @@ export type PublicRestaurant = {
   status: "trial" | "active" | "disabled";
 };
 
+// Full row — only ever fetched by the owner (their own row) or
+// a super admin (any row). Never exposed to anonymous visitors.
+export type Restaurant = {
+  id: string;
+  owner_id: string;
+  subdomain: string;
+  name: string;
+  logo_url: string | null;
+  currency: string;
+  contact_name: string;
+  contact_email: string;
+  contact_phone: string | null;
+  status: "trial" | "active" | "disabled";
+  access_until: string;
+  view_count: number;
+  created_at: string;
+};
+
 export type MenuItem = {
   id: string;
   name: string;

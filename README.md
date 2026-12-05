@@ -38,8 +38,21 @@ values ('<category-id>', 'Flat White', 'Double shot, steamed milk', 45, 0);
 
 No code changes — the middleware already reads `ROOT_DOMAIN` from this one variable.
 
+## Setting up self-serve signup (do this once)
+
+1. Run `supabase-migration-2-signup.sql` in the SQL Editor (after the original schema).
+2. In Supabase: **Authentication → Providers → Email**, turn **off** "Confirm email" for now. Without this, signup creates the account but returns no active session, and the restaurant row can't be created in the same step. (You can turn confirmation back on later once real email sending is set up.)
+
+## Trying the full flow locally
+
+1. `npm run dev`
+2. Visit `http://localhost:3000/signup`, create a test restaurant (e.g. subdomain `huvan-cafe`).
+3. You'll land on `/dashboard` — shows status (trial), access countdown, view count, and a link to the public menu.
+4. Visit `http://localhost:3000/admin` — you'll be redirected back to `/dashboard` unless your logged-in user is in the `super_admins` table. Log in as your super-admin account separately (or add this account to `super_admins`) to see the admin list and try "Extend 1yr" / "Disable".
+5. Disabling a restaurant here should make its public menu show "currently unavailable" immediately.
+
 ## Still to build
 
-- Owner login + dashboard (menu editing, CSV import/export, category images)
-- Super-admin view (restaurant status/trial management)
+- Menu editing: categories, items, image upload, CSV import/export (`/dashboard/menu` is a placeholder)
+- Restaurant profile/logo settings (`/dashboard/settings` is a placeholder)
 - Marketing/landing page (currently a placeholder)

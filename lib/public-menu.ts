@@ -7,7 +7,7 @@ import type { Category, PublicRestaurant } from "./types";
 export async function getPublicRestaurant(
   subdomain: string
 ): Promise<PublicRestaurant | null> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .rpc("get_public_restaurant", { p_subdomain: subdomain })
     .maybeSingle();
@@ -17,7 +17,7 @@ export async function getPublicRestaurant(
 }
 
 export async function getMenu(restaurantId: string): Promise<Category[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("categories")
     .select(
@@ -38,6 +38,6 @@ export async function getMenu(restaurantId: string): Promise<Category[]> {
 }
 
 export async function recordView(subdomain: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   await supabase.rpc("increment_menu_view", { p_subdomain: subdomain });
 }

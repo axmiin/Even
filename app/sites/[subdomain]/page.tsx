@@ -4,9 +4,10 @@ import MenuView from "./MenuView";
 export default async function PublicMenuPage({
   params,
 }: {
-  params: { subdomain: string };
+  params: Promise<{ subdomain: string }>;
 }) {
-  const restaurant = await getPublicRestaurant(params.subdomain);
+  const { subdomain } = await params;
+  const restaurant = await getPublicRestaurant(subdomain);
 
   if (!restaurant) {
     return (
@@ -29,7 +30,7 @@ export default async function PublicMenuPage({
   const categories = await getMenu(restaurant.id);
 
   // Fire-and-forget: don't make the customer wait on this.
-  recordView(params.subdomain);
+  recordView(subdomain);
 
   return <MenuView restaurant={restaurant} categories={categories} />;
 }
