@@ -1,0 +1,35 @@
+import { getMenu, getPublicRestaurant, recordView } from "@/lib/public-menu";
+import MenuView from "./MenuView";
+
+export default async function PublicMenuPage({
+  params,
+}: {
+  params: { subdomain: string };
+}) {
+  const restaurant = await getPublicRestaurant(params.subdomain);
+
+  if (!restaurant) {
+    return (
+      <main style={{ padding: "60px 20px", textAlign: "center" }}>
+        <h1>Menu not found</h1>
+        <p>There&apos;s no menu at this address.</p>
+      </main>
+    );
+  }
+
+  if (restaurant.status === "disabled") {
+    return (
+      <main style={{ padding: "60px 20px", textAlign: "center" }}>
+        <h1>{restaurant.name}</h1>
+        <p>This menu is currently unavailable.</p>
+      </main>
+    );
+  }
+
+  const categories = await getMenu(restaurant.id);
+
+  // Fire-and-forget: don't make the customer wait on this.
+  recordView(params.subdomain);
+
+  return <MenuView restaurant={restaurant} categories={categories} />;
+}
