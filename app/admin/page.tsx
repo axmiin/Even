@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { Restaurant } from "@/lib/types";
 import { disableRestaurant, extendOneYear, reactivateRestaurant } from "./actions";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminPage() {
   const supabase = await createClient();
   const { data } = await supabase

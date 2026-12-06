@@ -1,6 +1,8 @@
 import { getOwnerRestaurant } from "@/lib/owner-data";
 import LogoutButton from "./LogoutButton";
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardHome() {
   const restaurant = await getOwnerRestaurant();
 
