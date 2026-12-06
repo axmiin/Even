@@ -1,5 +1,27 @@
+import { headers } from "next/headers";
 import { getOwnerRestaurant } from "@/lib/owner-data";
 import LogoutButton from "./LogoutButton";
+
+async function getPublicMenuUrl(subdomain: string) {
+  const headersList = await headers();
+  const host = headersList.get("host") || "localhost:3000";
+  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN;
+
+  if (rootDomain && rootDomain !== "localhost") {
+    // Real domain configured — true subdomain-per-restaurant.
+    return `https://${subdomain}.${rootDomain}`;
+  }
+
+  if (host.includes("localhost")) {
+    // Local dev — *.localhost subdomains work automatically.
+    return `http://${subdomain}.${host}`;
+  }
+
+  // Deployed somewhere without a wildcard domain yet (e.g. a
+  // workers.dev URL) — fall back to the direct path, which
+  // always works regardless of subdomain support.
+  return `https://${host}/sites/${subdomain}`;
+}
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +46,7 @@ export default async function DashboardHome() {
   );
   const expired = daysLeft < 0;
 
-  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "localhost";
-  const publicUrl = `http://${restaurant.subdomain}.${rootDomain}:3000`;
+  const publicUrl = await getPublicMenuUrl(restaurant.subdomain);
 
   return (
     <div style={{ maxWidth: 640, margin: "0 auto", padding: "32px 20px" }}>
