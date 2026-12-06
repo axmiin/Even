@@ -1,5 +1,5 @@
 import { createClient } from "./supabase/server";
-import type { Restaurant } from "./types";
+import type { Category, Restaurant } from "./types";
 
 export async function getOwnerRestaurant(): Promise<Restaurant | null> {
   const supabase = await createClient();
@@ -17,4 +17,22 @@ export async function getOwnerRestaurant(): Promise<Restaurant | null> {
 
   if (error || !data) return null;
   return data as Restaurant;
+}
+
+export async function getOwnerMenu(restaurantId: string): Promise<Category[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .select(
+      "id, name, image_url, sort_order, menu_items(id, name, description, price, sort_order)"
+    )
+    .eq("restaurant_id", restaurantId)
+    .order("sort_order", { ascending: true });
+
+  if (error || !data) return [];
+
+  return (data as Category[]).map((cat) => ({
+    ...cat,
+    menu_items: [...cat.menu_items].sort((a, b) => a.sort_order - b.sort_order),
+  }));
 }
