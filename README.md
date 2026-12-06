@@ -51,8 +51,11 @@ No code changes — the middleware already reads `ROOT_DOMAIN` from this one var
 4. Visit `http://localhost:3000/admin` — you'll be redirected back to `/dashboard` unless your logged-in user is in the `super_admins` table. Log in as your super-admin account separately (or add this account to `super_admins`) to see the admin list and try "Extend 1yr" / "Disable".
 5. Disabling a restaurant here should make its public menu show "currently unavailable" immediately.
 
+## Setting up the menu editor (do this once)
+
+Run `supabase-migration-3-storage.sql` in the SQL Editor — it creates the `category-images` storage bucket and its access policies. Without this, category image uploads on `/dashboard/menu` will fail.
+
 ## Still to build
 
-- Menu editing: categories, items, image upload, CSV import/export (`/dashboard/menu` is a placeholder)
 - Restaurant profile/logo settings (`/dashboard/settings` is a placeholder)
 - Marketing/landing page (currently a placeholder)
