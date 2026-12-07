@@ -23,8 +23,7 @@ export default function MenuView({
     [allCategories]
   );
   const [activeId, setActiveId] = useState(categories[0]?.id ?? "");
-  const headerRef = useRef<HTMLElement | null>(null);
-  const navRef = useRef<HTMLElement | null>(null);
+    const navRef = useRef<HTMLElement | null>(null);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   // After a tap, ignore scroll-driven updates until the smooth scroll settles
@@ -40,7 +39,7 @@ export default function MenuView({
 
     function update() {
       frame = 0;
-      const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 0;
+      const headerBottom = navRef.current?.getBoundingClientRect().bottom ?? 0;
       const atBottom =
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 4;
@@ -99,7 +98,7 @@ export default function MenuView({
 
   return (
     <div className={styles.page}>
-      <header className={styles.top} ref={headerRef}>
+      <header className={styles.top}>
         <div className={styles.brand}>
           {restaurant.logo_url ? (
             <img src={restaurant.logo_url} alt="" className={styles.logo} />
@@ -110,9 +109,10 @@ export default function MenuView({
           )}
           <h1>{restaurant.name}</h1>
         </div>
+      </header>
 
-        {categories.length > 1 && (
-          <nav className={styles.cats} aria-label="Menu categories" ref={navRef}>
+      {categories.length > 1 && (
+        <nav className={styles.cats} aria-label="Menu categories" ref={navRef}>
             {categories.map((cat) => (
               <button
                 key={cat.id}
@@ -125,10 +125,8 @@ export default function MenuView({
                 {cat.name}
               </button>
             ))}
-          </nav>
-        )}
-        {categories.length <= 1 && <div style={{ height: 18 }} />}
-      </header>
+        </nav>
+      )}
 
       <main>
         {categories.length === 0 && (
