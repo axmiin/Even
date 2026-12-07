@@ -41,7 +41,14 @@ export default function MenuView({
     <div className={styles.page}>
       <header className={styles.top}>
         <div className={styles.brand}>
-          <div>
+          <div className={styles.brandIdentity}>
+            {restaurant.logo_url && (
+              <img
+                src={restaurant.logo_url}
+                alt=""
+                className={styles.logo}
+              />
+            )}
             <h1>{restaurant.name}</h1>
           </div>
           <div className={styles.locale}>{restaurant.currency}</div>

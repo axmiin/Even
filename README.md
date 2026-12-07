@@ -55,7 +55,20 @@ No code changes — the middleware already reads `ROOT_DOMAIN` from this one var
 
 Run `supabase-migration-3-storage.sql` in the SQL Editor — it creates the `category-images` storage bucket and its access policies. Without this, category image uploads on `/dashboard/menu` will fail.
 
+## Setting up the restaurant settings page (do this once)
+
+Run `supabase-migration-4-logos.sql` in the SQL Editor — it creates the `restaurant-logos` storage bucket and its access policies. Without this, logo upload on `/dashboard/settings` will fail.
+
+## What's built
+
+- Marketing homepage (`/`) — automatically links to the Huvan Café demo if a restaurant with subdomain `huvan-cafe` exists and isn't disabled
+- Signup / login (`/signup`, `/login`)
+- Owner dashboard (`/dashboard`) — status, trial countdown, view count, public menu link
+- Menu editor (`/dashboard/menu`) — categories, items, image upload, CSV import/export
+- Restaurant settings (`/dashboard/settings`) — name, currency, logo
+- Super-admin view (`/admin`) — extend/disable any restaurant
+- Public menu pages (`/sites/[subdomain]`, or the real subdomain once a domain is configured)
+
 ## Still to build
 
-- Restaurant profile/logo settings (`/dashboard/settings` is a placeholder)
-- Marketing/landing page (currently a placeholder)
+- Nothing major — remaining polish is up to you (e.g. built-in theme switching, which was mentioned as a later feature)

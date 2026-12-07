@@ -1,0 +1,286 @@
+.page {
+  --bg: #fbf7ee;
+  --surface: #ffffff;
+  --ink: #23201b;
+  --muted: #6e6457;
+  --line: #e6dcc5;
+  --lagoon: #0e4749;
+  --lagoon-ink: #f2efe4;
+  --gold: #b9821f;
+
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+@media (prefers-color-scheme: dark) {
+  .page {
+    --bg: #17201f;
+    --surface: #1d2725;
+    --ink: #f2efe4;
+    --muted: #9ca39a;
+    --line: #32403c;
+    --lagoon: #b9821f;
+    --lagoon-ink: #17201f;
+    --gold: #e0ad4c;
+  }
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 24px 0;
+}
+
+.brand {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.navLinks {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.navLinks a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.navCta {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--lagoon);
+  color: var(--lagoon-ink) !important;
+  font-weight: 600;
+}
+
+.hero {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 72px 24px 40px;
+  text-align: center;
+}
+
+.eyebrow {
+  font-size: 13px;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.hero h1 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.15;
+  margin: 0 0 18px;
+}
+
+.hero p {
+  font-size: 17px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0 auto 32px;
+  max-width: 520px;
+}
+
+.ctaRow {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.primaryCta {
+  padding: 13px 26px;
+  border-radius: 999px;
+  background: var(--lagoon);
+  color: var(--lagoon-ink);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.secondaryCta {
+  padding: 13px 26px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.trialNote {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- example strip ---------- */
+
+.exampleWrap {
+  max-width: 420px;
+  margin: 48px auto 0;
+  padding: 0 24px;
+}
+
+.exampleCard {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.exampleLabel {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.exampleName {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.exampleLink {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lagoon);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ---------- features ---------- */
+
+.features {
+  max-width: 1040px;
+  margin: 72px auto 0;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 760px) {
+  .features {
+    grid-template-columns: 1fr;
+  }
+}
+
+.feature h3 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+.feature p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.featureMark {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--lagoon);
+  color: var(--lagoon-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+/* ---------- how it works ---------- */
+
+.steps {
+  max-width: 720px;
+  margin: 80px auto 0;
+  padding: 0 24px;
+}
+
+.stepsTitle {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: 26px;
+  text-align: center;
+  margin: 0 0 40px;
+}
+
+.step {
+  display: flex;
+  gap: 18px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.step:last-child {
+  border-bottom: none;
+}
+
+.stepNum {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 22px;
+  color: var(--gold);
+  flex: none;
+  width: 36px;
+}
+
+.stepBody h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stepBody p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ---------- final cta ---------- */
+
+.finalCta {
+  max-width: 560px;
+  margin: 80px auto 0;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.finalCta h2 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: 28px;
+  margin: 0 0 12px;
+}
+
+.finalCta p {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0 0 24px;
+}
+
+footer.footer {
+  text-align: center;
+  padding: 32px 24px 48px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
