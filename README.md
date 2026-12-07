@@ -59,6 +59,10 @@ Run `supabase-migration-3-storage.sql` in the SQL Editor — it creates the `cat
 
 Run `supabase-migration-4-logos.sql` in the SQL Editor — it creates the `restaurant-logos` storage bucket and its access policies. Without this, logo upload on `/dashboard/settings` will fail.
 
+## Letting signed-out visitors see menus (do this once)
+
+Run `supabase-migration-5-public-menu.sql` in the SQL Editor. Without it, the public menu link shows "The menu is being prepared" to anyone who isn't signed in.
+
 ## What's built
 
 - Marketing homepage (`/`) — automatically links to the Huvan Café demo if a restaurant with subdomain `huvan-cafe` exists and isn't disabled
