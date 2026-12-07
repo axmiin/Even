@@ -1,5 +1,5 @@
 .page {
-  max-width: 560px;
+  max-width: 1080px;
   margin: 0 auto;
   min-height: 100vh;
   background: var(--bg);
@@ -199,4 +199,83 @@
 .state p {
   margin: 0;
   color: var(--muted);
+}
+
+/* ---------- phones: slightly smaller type ---------- */
+
+@media (max-width: 599px) {
+  .brand h1 {
+    font-size: 18px;
+  }
+
+  .catHead h2 {
+    font-size: 18px;
+  }
+
+  .name {
+    font-size: 15px;
+  }
+
+  .desc {
+    font-size: 13px;
+  }
+
+  .price {
+    font-size: 14px;
+  }
+
+  .cats button {
+    font-size: 13px;
+  }
+}
+
+/* ---------- tablet and desktop: use the width ---------- */
+
+@media (min-width: 600px) {
+  .brand,
+  .cats,
+  .catSection {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .brand {
+    padding-top: 22px;
+  }
+
+  .brand h1 {
+    font-size: 24px;
+  }
+
+  .cats {
+    scroll-padding: 0 32px;
+  }
+
+  .catImage {
+    aspect-ratio: 16 / 5;
+  }
+
+  .items {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+  }
+
+  /* The grid's two columns each need their own bottom line. */
+  .item {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (min-width: 1024px) {
+  .brand,
+  .cats,
+  .catSection {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+
+  .catSection {
+    scroll-margin-top: 140px;
+  }
 }

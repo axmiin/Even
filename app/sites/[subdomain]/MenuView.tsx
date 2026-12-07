@@ -27,6 +27,10 @@ export default function MenuView({
   const navRef = useRef<HTMLElement | null>(null);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  // After a tap, ignore scroll-driven updates until the smooth scroll settles
+  // so the tapped category stays selected, even if it was already on screen.
+  const tapLock = useRef(false);
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Track which category is under the sticky header as the page scrolls.
   // At the very bottom, the last category wins even if it's too short to
@@ -56,6 +60,11 @@ export default function MenuView({
     }
 
     function onScroll() {
+      if (tapLock.current) {
+        clearTimeout(tapTimer.current);
+        tapTimer.current = setTimeout(() => (tapLock.current = false), 150);
+        return;
+      }
       if (!frame) frame = requestAnimationFrame(update);
     }
 
@@ -80,6 +89,11 @@ export default function MenuView({
   }, [activeId]);
 
   function scrollTo(id: string) {
+    setActiveId(id);
+    tapLock.current = true;
+    clearTimeout(tapTimer.current);
+    // Fallback in case the page can't scroll any further (nothing to wait for).
+    tapTimer.current = setTimeout(() => (tapLock.current = false), 700);
     sectionRefs.current[id]?.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
