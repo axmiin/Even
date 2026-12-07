@@ -4,6 +4,7 @@ export const metadata = {
   title: "Even — Digital menus for restaurants",
   description:
     "A clean, simple digital menu for your restaurant or café — your own subdomain, easy editing, no app to install.",
+  icons: { icon: "/favicon.svg" },
 };
 
 export const viewport = {
