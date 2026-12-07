@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "even",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": [
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "even"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  },
+  "observability": {
+    "enabled": true
+  },
+  // Build the OpenNext worker before every `wrangler deploy` / `wrangler preview`,
+  // so Workers Builds doesn't need a separate build command.
+  "build": {
+    "command": "npx opennextjs-cloudflare build"
+  },
+  // Required by `wrangler preview`, which Workers Builds runs on non-production
+  // branches. Empty: previews reuse the top-level settings above.
+  "previews": {}
+}

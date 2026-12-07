@@ -4,3 +4,13 @@ next-env.d.ts
 *.tsbuildinfo
 .env*.local
 package-lock.json
+
+# OpenNext
+.open-next
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+
+!.env.example
