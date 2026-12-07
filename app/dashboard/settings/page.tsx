@@ -21,7 +21,7 @@ export default async function SettingsPage() {
   }
 
   return (
-    <div className={styles.narrow} style={{ maxWidth: 640 }}>
+    <div className={styles.narrow} style={{ maxWidth: 720 }}>
       <div className={styles.pageHead}>
         <div>
           <h1>Settings</h1>
