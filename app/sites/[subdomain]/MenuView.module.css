@@ -6,14 +6,9 @@
   color: var(--ink);
 }
 
+/* The restaurant name/logo scrolls away; only the category bar stays pinned. */
 .top {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: saturate(180%) blur(12px);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
-  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
 }
 
 .brand {
@@ -54,10 +49,18 @@
 }
 
 .cats {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 14px 20px 14px;
+  padding: 12px 20px 12px;
   scrollbar-width: none;
   scroll-padding: 0 20px;
 }
@@ -93,7 +96,7 @@
 
 .catSection {
   padding: 28px 20px 8px;
-  scroll-margin-top: 124px;
+  scroll-margin-top: 80px;
 }
 
 .catImage {
@@ -276,6 +279,6 @@
   }
 
   .catSection {
-    scroll-margin-top: 140px;
+    scroll-margin-top: 80px;
   }
 }

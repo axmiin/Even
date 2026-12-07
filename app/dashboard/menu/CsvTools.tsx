@@ -7,6 +7,8 @@ import type { Category } from "@/lib/types";
 import { Download, Upload } from "@/app/components/icons";
 import styles from "../dashboard.module.css";
 
+const IMPORT_CHUNK = 50;
+
 export default function CsvTools({
   restaurantId,
   categories,
@@ -18,6 +20,7 @@ export default function CsvTools({
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 
   function handleExport() {
     const rows = categories.flatMap((cat) =>
@@ -81,7 +84,27 @@ export default function CsvTools({
             return;
           }
 
-          const { updated, added, skipped } = await importMenuRows(restaurantId, rows);
+          // Import in chunks so we can show real progress (and so each server
+          // call stays small).
+          let updated = 0;
+          let added = 0;
+          let skipped = 0;
+          setProgress({ done: 0, total: rows.length });
+          for (let i = 0; i < rows.length; i += IMPORT_CHUNK) {
+            try {
+              const r = await importMenuRows(restaurantId, rows.slice(i, i + IMPORT_CHUNK));
+              updated += r.updated;
+              added += r.added;
+              skipped += r.skipped;
+            } catch {
+              setError(
+                `Import stopped after ${i} of ${rows.length} rows — ${added} added, ${updated} updated so far. ` +
+                  "Fix the problem and upload the file again; rows already imported are just updated, not duplicated."
+              );
+              return;
+            }
+            setProgress({ done: Math.min(i + IMPORT_CHUNK, rows.length), total: rows.length });
+          }
           setStatus(
             `Done — ${added} item${added === 1 ? "" : "s"} added, ${updated} updated` +
               (skipped ? `, ${skipped} row${skipped === 1 ? "" : "s"} skipped (missing data)` : "")
@@ -90,6 +113,7 @@ export default function CsvTools({
           setError("Import failed — please check the file and try again.");
         } finally {
           setImporting(false);
+          setProgress(null);
           if (fileInputRef.current) fileInputRef.current.value = "";
         }
       },
@@ -123,6 +147,32 @@ export default function CsvTools({
         className="sr-only"
         tabIndex={-1}
       />
+      {progress && (
+        <div className={styles.toolbarStatus} role="status" aria-live="polite">
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+            <span>Importing menu…</span>
+            <span style={{ fontVariantNumeric: "tabular-nums" }}>
+              {Math.round((progress.done / progress.total) * 100)}% · {progress.done} of {progress.total} rows
+            </span>
+          </div>
+          <div
+            style={{ height: 8, borderRadius: 999, background: "var(--bg-subtle)", overflow: "hidden" }}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round((progress.done / progress.total) * 100)}
+          >
+            <div
+              style={{
+                height: "100%",
+                width: `${(progress.done / progress.total) * 100}%`,
+                background: "var(--accent)",
+                transition: "width 0.3s",
+              }}
+            />
+          </div>
+        </div>
+      )}
       {status && (
         <div className={`alert alert-success ${styles.toolbarStatus}`} role="status">
           {status}
