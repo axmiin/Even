@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { renameCategory } from "./actions";
+import styles from "../dashboard.module.css";
 
 export default function EditableCategoryName({
   id,
@@ -16,16 +17,7 @@ export default function EditableCategoryName({
     return (
       <button
         onClick={() => setEditing(true)}
-        style={{
-          background: "none",
-          border: "none",
-          padding: 0,
-          font: "inherit",
-          fontWeight: 600,
-          fontSize: 16,
-          cursor: "pointer",
-          textAlign: "left",
-        }}
+        className={`${styles.editTrigger} ${styles.catName}`}
         title="Click to rename"
       >
         {name}
@@ -39,26 +31,22 @@ export default function EditableCategoryName({
         await renameCategory(formData);
         setEditing(false);
       }}
-      style={{ display: "flex", gap: 6 }}
+      className={styles.editRow}
     >
       <input type="hidden" name="id" value={id} />
       <input
         name="name"
         defaultValue={name}
+        aria-label="Category name"
         autoFocus
-        style={{
-          font: "inherit",
-          fontWeight: 600,
-          fontSize: 16,
-          border: "1px solid #d8d2c2",
-          borderRadius: 4,
-          padding: "2px 6px",
-        }}
+        className="input input-sm"
+        style={{ flex: "1 1 180px", fontWeight: 600 }}
+        onKeyDown={(e) => e.key === "Escape" && setEditing(false)}
       />
-      <button type="submit" style={{ fontSize: 12 }}>
+      <button type="submit" className="btn btn-primary btn-sm">
         Save
       </button>
-      <button type="button" onClick={() => setEditing(false)} style={{ fontSize: 12 }}>
+      <button type="button" onClick={() => setEditing(false)} className="btn btn-ghost btn-sm">
         Cancel
       </button>
     </form>

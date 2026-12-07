@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import Papa from "papaparse";
 import { importMenuRows } from "./actions";
 import type { Category } from "@/lib/types";
+import { Download, Upload } from "@/app/components/icons";
+import styles from "../dashboard.module.css";
 
 export default function CsvTools({
   restaurantId,
@@ -99,48 +101,38 @@ export default function CsvTools({
   }
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-        border: "1px solid #e6dcc5",
-        borderRadius: 10,
-        padding: 14,
-        marginBottom: 20,
-      }}
-    >
-      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-        <button onClick={handleExport} style={btnStyle}>
-          Download CSV
-        </button>
-        <button onClick={handleImportClick} disabled={importing} style={btnStyle}>
-          {importing ? "Importing…" : "Upload CSV"}
-        </button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".csv"
-          onChange={handleFile}
-          style={{ display: "none" }}
-        />
-        <span style={{ fontSize: 12, color: "#6e6457" }}>
-          Upload updates matching items by name and adds new ones — it never deletes existing items.
-        </span>
+    <div className={`card ${styles.toolbar}`}>
+      <div className={styles.toolbarNote}>
+        <strong style={{ color: "var(--ink)", fontWeight: 600 }}>Bulk edit with a spreadsheet.</strong>{" "}
+        Uploading updates items with matching names and adds new ones. It never
+        deletes anything.
       </div>
-      {status && <div style={{ fontSize: 12.5, color: "#1a7a4c" }}>{status}</div>}
-      {error && <div style={{ fontSize: 12.5, color: "#a3342b" }}>{error}</div>}
+      <div className={styles.toolbarButtons}>
+        <button onClick={handleExport} className="btn btn-sm">
+          <Download size={14} /> Download CSV
+        </button>
+        <button onClick={handleImportClick} disabled={importing} className="btn btn-sm">
+          <Upload size={14} /> {importing ? "Importing…" : "Upload CSV"}
+        </button>
+      </div>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".csv"
+        onChange={handleFile}
+        className="sr-only"
+        tabIndex={-1}
+      />
+      {status && (
+        <div className={`alert alert-success ${styles.toolbarStatus}`} role="status">
+          {status}
+        </div>
+      )}
+      {error && (
+        <div className={`alert alert-error ${styles.toolbarStatus}`} role="alert">
+          {error}
+        </div>
+      )}
     </div>
   );
 }
-
-const btnStyle: React.CSSProperties = {
-  padding: "7px 12px",
-  fontSize: 13,
-  fontWeight: 600,
-  background: "#fff",
-  border: "1px solid #0e4749",
-  color: "#0e4749",
-  borderRadius: 6,
-  cursor: "pointer",
-};

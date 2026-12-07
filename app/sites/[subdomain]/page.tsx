@@ -1,5 +1,6 @@
 import { getMenu, getPublicRestaurant, recordView } from "@/lib/public-menu";
 import MenuView from "./MenuView";
+import styles from "./MenuView.module.css";
 
 export default async function PublicMenuPage({
   params,
@@ -11,18 +12,22 @@ export default async function PublicMenuPage({
 
   if (!restaurant) {
     return (
-      <main style={{ padding: "60px 20px", textAlign: "center" }}>
-        <h1>Menu not found</h1>
-        <p>There&apos;s no menu at this address.</p>
+      <main className={styles.state}>
+        <div>
+          <h1>Menu not found</h1>
+          <p>There&apos;s no menu at this address.</p>
+        </div>
       </main>
     );
   }
 
   if (restaurant.status === "disabled") {
     return (
-      <main style={{ padding: "60px 20px", textAlign: "center" }}>
-        <h1>{restaurant.name}</h1>
-        <p>This menu is currently unavailable.</p>
+      <main className={styles.state}>
+        <div>
+          <h1>{restaurant.name}</h1>
+          <p>This menu is currently unavailable.</p>
+        </div>
       </main>
     );
   }

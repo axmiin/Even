@@ -14,18 +14,7 @@ export default function LogoutButton() {
   }
 
   return (
-    <button
-      onClick={handleLogout}
-      style={{
-        padding: "8px 14px",
-        fontSize: 13,
-        fontWeight: 600,
-        background: "transparent",
-        border: "1px solid #d8d2c2",
-        borderRadius: 6,
-        cursor: "pointer",
-      }}
-    >
+    <button onClick={handleLogout} className="btn btn-ghost btn-sm">
       Log out
     </button>
   );

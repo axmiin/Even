@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { getOwnerRestaurant, getOwnerMenu } from "@/lib/owner-data";
+import { ChevronDown, ChevronUp, Trash } from "@/app/components/icons";
 import AddCategoryForm from "./AddCategoryForm";
 import AddItemForm from "./AddItemForm";
 import CategoryImageUpload from "./CategoryImageUpload";
@@ -8,161 +9,156 @@ import EditableCategoryName from "./EditableCategoryName";
 import EditableItem from "./EditableItem";
 import { deleteCategory, moveCategory, deleteItem, moveItem } from "./actions";
 import CsvTools from "./CsvTools";
+import ConfirmButton from "../ConfirmButton";
+import EmptyState from "../EmptyState";
+import styles from "../dashboard.module.css";
 
 export default async function MenuEditorPage() {
   const restaurant = await getOwnerRestaurant();
 
   if (!restaurant) {
     return (
-      <div style={{ padding: "40px 20px", maxWidth: 480, margin: "0 auto" }}>
-        <p>No restaurant is linked to your account yet.</p>
-      </div>
+      <EmptyState
+        title="No restaurant linked yet"
+        body="We couldn't find a restaurant for this account."
+      />
     );
   }
 
   const categories = await getOwnerMenu(restaurant.id);
+  const itemCount = categories.reduce((n, c) => n + c.menu_items.length, 0);
 
   return (
-    <div style={{ maxWidth: 720, margin: "0 auto", padding: "32px 20px" }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 20,
-        }}
-      >
-        <h1 style={{ fontSize: 22, margin: 0 }}>Menu</h1>
-        <a href="/dashboard" style={{ fontSize: 13 }}>
-          &larr; Back
-        </a>
+    <div className={styles.narrow}>
+      <div className={styles.pageHead}>
+        <div>
+          <h1>Menu</h1>
+          <p className={styles.pageSub}>
+            {categories.length} categor{categories.length === 1 ? "y" : "ies"} ·{" "}
+            {itemCount} item{itemCount === 1 ? "" : "s"}. Click any name or
+            price to edit it.
+          </p>
+        </div>
       </div>
 
       <CsvTools restaurantId={restaurant.id} categories={categories} />
 
-      {categories.length === 0 && (
-        <p style={{ color: "#6e6457", fontSize: 14 }}>
-          No categories yet — add your first one below.
-        </p>
-      )}
-
       {categories.map((cat, i) => (
-        <div
-          key={cat.id}
-          style={{
-            border: "1px solid #e6dcc5",
-            borderRadius: 10,
-            padding: 18,
-            marginBottom: 16,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 10,
-              gap: 12,
-            }}
-          >
-            <EditableCategoryName id={cat.id} name={cat.name} />
+        <section key={cat.id} className={`card ${styles.category}`}>
+          <div className={styles.catHeader}>
+            <CategoryImageUpload
+              restaurantId={restaurant.id}
+              categoryId={cat.id}
+              currentUrl={cat.image_url}
+            />
+            <div className={styles.catTitle}>
+              <EditableCategoryName id={cat.id} name={cat.name} />
+              <div className={styles.catCount}>
+                {cat.menu_items.length} item{cat.menu_items.length === 1 ? "" : "s"}
+              </div>
+            </div>
 
-            <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+            <div className={styles.actions}>
               <form action={moveCategory}>
                 <input type="hidden" name="restaurant_id" value={restaurant.id} />
                 <input type="hidden" name="id" value={cat.id} />
                 <input type="hidden" name="direction" value="up" />
-                <IconButton disabled={i === 0}>↑</IconButton>
+                <IconButton label="Move category up" disabled={i === 0}>
+                  <ChevronUp />
+                </IconButton>
               </form>
               <form action={moveCategory}>
                 <input type="hidden" name="restaurant_id" value={restaurant.id} />
                 <input type="hidden" name="id" value={cat.id} />
                 <input type="hidden" name="direction" value="down" />
-                <IconButton disabled={i === categories.length - 1}>↓</IconButton>
+                <IconButton label="Move category down" disabled={i === categories.length - 1}>
+                  <ChevronDown />
+                </IconButton>
               </form>
               <form action={deleteCategory}>
                 <input type="hidden" name="id" value={cat.id} />
-                <IconButton danger>Delete</IconButton>
+                <ConfirmButton
+                  label="Delete category"
+                  message={`Delete "${cat.name}" and all of its items? This can't be undone.`}
+                  className="btn btn-ghost btn-icon btn-danger"
+                >
+                  <Trash />
+                </ConfirmButton>
               </form>
             </div>
           </div>
 
-          <CategoryImageUpload
-            restaurantId={restaurant.id}
-            categoryId={cat.id}
-            currentUrl={cat.image_url}
-          />
-
-          <div style={{ marginTop: 12 }}>
+          <div className={styles.items}>
+            {cat.menu_items.length === 0 && (
+              <div className={styles.itemsEmpty}>No items yet. Add the first one below.</div>
+            )}
             {cat.menu_items.map((item, j) => (
-              <div key={item.id} style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                <div style={{ flex: 1 }}>
-                  <EditableItem item={item} />
+              <div key={item.id} className={styles.item}>
+                <div className={styles.itemMain}>
+                  <EditableItem item={item} currency={restaurant.currency} />
                 </div>
-                <div style={{ display: "flex", gap: 4, paddingTop: 10 }}>
+                <div className={styles.itemActions}>
                   <form action={moveItem}>
                     <input type="hidden" name="category_id" value={cat.id} />
                     <input type="hidden" name="id" value={item.id} />
                     <input type="hidden" name="direction" value="up" />
-                    <IconButton disabled={j === 0}>↑</IconButton>
+                    <IconButton label="Move item up" disabled={j === 0}>
+                      <ChevronUp />
+                    </IconButton>
                   </form>
                   <form action={moveItem}>
                     <input type="hidden" name="category_id" value={cat.id} />
                     <input type="hidden" name="id" value={item.id} />
                     <input type="hidden" name="direction" value="down" />
-                    <IconButton disabled={j === cat.menu_items.length - 1}>↓</IconButton>
+                    <IconButton label="Move item down" disabled={j === cat.menu_items.length - 1}>
+                      <ChevronDown />
+                    </IconButton>
                   </form>
                   <form action={deleteItem}>
                     <input type="hidden" name="id" value={item.id} />
-                    <IconButton danger>✕</IconButton>
+                    <ConfirmButton
+                      label="Delete item"
+                      message={`Delete "${item.name}"?`}
+                      className="btn btn-ghost btn-icon btn-danger"
+                    >
+                      <Trash />
+                    </ConfirmButton>
                   </form>
                 </div>
               </div>
             ))}
           </div>
 
-          <AddItemForm categoryId={cat.id} />
-        </div>
+          <div className={styles.addItem}>
+            <AddItemForm categoryId={cat.id} />
+          </div>
+        </section>
       ))}
 
-      <div
-        style={{
-          border: "1px dashed #d8d2c2",
-          borderRadius: 10,
-          padding: 16,
-        }}
-      >
-        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
-          Add a category
-        </div>
+      <section className={styles.addCategory}>
+        <h2>{categories.length === 0 ? "Add your first category" : "Add a category"}</h2>
         <AddCategoryForm restaurantId={restaurant.id} />
-      </div>
+      </section>
     </div>
   );
 }
 
 function IconButton({
   children,
+  label,
   disabled,
-  danger,
 }: {
   children: React.ReactNode;
+  label: string;
   disabled?: boolean;
-  danger?: boolean;
 }) {
   return (
     <button
       type="submit"
       disabled={disabled}
-      style={{
-        padding: "4px 8px",
-        fontSize: 12,
-        borderRadius: 5,
-        border: "1px solid " + (danger ? "#e3b6b1" : "#d8d2c2"),
-        background: danger ? "#fdeeee" : "#fff",
-        color: disabled ? "#c7c0b0" : danger ? "#a3342b" : "#23201b",
-        cursor: disabled ? "default" : "pointer",
-      }}
+      aria-label={label}
+      title={label}
+      className="btn btn-ghost btn-icon"
     >
       {children}
     </button>

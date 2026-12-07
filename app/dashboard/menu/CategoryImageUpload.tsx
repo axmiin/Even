@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { setCategoryImage } from "./actions";
+import { ImageIcon } from "@/app/components/icons";
+import styles from "../dashboard.module.css";
 
 export default function CategoryImageUpload({
   restaurantId,
@@ -46,40 +48,29 @@ export default function CategoryImageUpload({
   }
 
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      {currentUrl ? (
-        <img
-          src={currentUrl}
-          alt=""
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: 8,
-            objectFit: "cover",
-            border: "1px solid #e6dcc5",
-          }}
-        />
-      ) : (
-        <div
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: 8,
-            border: "1px dashed #d8d2c2",
-          }}
-        />
-      )}
-      <label style={{ fontSize: 12, cursor: "pointer", color: "#0e4749", fontWeight: 600 }}>
-        {uploading ? "Uploading…" : currentUrl ? "Change image" : "Add image"}
+    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      <label
+        className={`${styles.thumb} ${currentUrl ? styles.thumbFilled : ""} ${
+          uploading ? styles.thumbBusy : ""
+        }`}
+        title={currentUrl ? "Change category photo" : "Add category photo"}
+      >
+        {currentUrl ? <img src={currentUrl} alt="" /> : <ImageIcon size={20} />}
+        <span className={styles.thumbOverlay}>
+          {uploading ? "Uploading…" : currentUrl ? "Change" : "Add"}
+        </span>
+        <span className="sr-only">
+          {currentUrl ? "Change category photo" : "Add category photo"}
+        </span>
         <input
           ref={inputRef}
           type="file"
           accept="image/*"
           onChange={handleFile}
-          style={{ display: "none" }}
+          className="sr-only"
         />
       </label>
-      {error && <span style={{ fontSize: 12, color: "#a3342b" }}>{error}</span>}
+      {error && <span className={styles.errorText}>{error}</span>}
     </div>
   );
 }

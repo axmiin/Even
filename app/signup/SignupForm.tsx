@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import styles from "../auth.module.css";
+import Logo from "../components/Logo";
 
 const RESERVED_SUBDOMAINS = [
   "www",
@@ -103,99 +104,147 @@ export default function SignupForm() {
   }
 
   return (
-    <div className={styles.wrap}>
-      <h1>Create your account</h1>
-      <p className={styles.sub}>Start your 30-day free trial — no card required.</p>
+    <div className={styles.shell}>
+      <div className={styles.logo}>
+        <Logo />
+      </div>
+      <div className={styles.card}>
+        <h1>Create your menu</h1>
+        <p className={styles.sub}>
+          Start your 30-day free trial. No card required.
+        </p>
 
-      {error && <div className={styles.error}>{error}</div>}
+        <form onSubmit={handleSubmit} className={styles.form}>
+          {error && (
+            <div className="alert alert-error" role="alert">
+              {error}
+            </div>
+          )}
 
-      <form onSubmit={handleSubmit}>
-        <div className={styles.field}>
-          <label htmlFor="restaurantName">Restaurant / café name</label>
-          <input
-            id="restaurantName"
-            required
-            value={restaurantName}
-            onChange={(e) => setRestaurantName(e.target.value)}
-          />
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="subdomain">Your menu address</label>
-          <input
-            id="subdomain"
-            required
-            placeholder="e.g. huvan-cafe"
-            value={subdomain}
-            onChange={(e) => setSubdomain(e.target.value)}
-          />
-          <div className={styles.hint}>
-            {slugify(subdomain) || "your-name"}.yourapp.com
-          </div>
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="currency">Currency</label>
-          <select
-            id="currency"
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-          >
-            {CURRENCIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="contactName">Your name</label>
-          <input
-            id="contactName"
-            required
-            value={contactName}
-            onChange={(e) => setContactName(e.target.value)}
-          />
-        </div>
-
-        <div className={styles.row}>
-          <div className={styles.field}>
-            <label htmlFor="contactEmail">Email</label>
+          <div>
+            <label htmlFor="restaurantName" className="label">
+              Restaurant or café name
+            </label>
             <input
-              id="contactEmail"
-              type="email"
+              id="restaurantName"
               required
-              value={contactEmail}
-              onChange={(e) => setContactEmail(e.target.value)}
+              className="input"
+              placeholder="e.g. Huvan Café"
+              value={restaurantName}
+              onChange={(e) => setRestaurantName(e.target.value)}
             />
           </div>
-          <div className={styles.field}>
-            <label htmlFor="contactPhone">Phone</label>
+
+          <div>
+            <label htmlFor="subdomain" className="label">
+              Menu address
+            </label>
+            <div className={styles.addr}>
+              <input
+                id="subdomain"
+                required
+                className="input"
+                placeholder="huvan-cafe"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                value={subdomain}
+                onChange={(e) => setSubdomain(e.target.value)}
+              />
+              <span className={styles.addrSuffix}>.yourapp.com</span>
+            </div>
+            <div className="hint">
+              Customers will visit{" "}
+              <strong>{slugify(subdomain) || "your-name"}.yourapp.com</strong>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="currency" className="label">
+              Currency
+            </label>
+            <select
+              id="currency"
+              className="input"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className={styles.divider} />
+
+          <div>
+            <label htmlFor="contactName" className="label">
+              Your name
+            </label>
             <input
-              id="contactPhone"
-              value={contactPhone}
-              onChange={(e) => setContactPhone(e.target.value)}
+              id="contactName"
+              required
+              autoComplete="name"
+              className="input"
+              value={contactName}
+              onChange={(e) => setContactName(e.target.value)}
             />
           </div>
-        </div>
 
-        <div className={styles.field}>
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            required
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
+          <div className={styles.row}>
+            <div>
+              <label htmlFor="contactEmail" className="label">
+                Email
+              </label>
+              <input
+                id="contactEmail"
+                type="email"
+                required
+                autoComplete="email"
+                className="input"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="contactPhone" className="label">
+                Phone <span className={styles.optional}>(optional)</span>
+              </label>
+              <input
+                id="contactPhone"
+                type="tel"
+                autoComplete="tel"
+                className="input"
+                value={contactPhone}
+                onChange={(e) => setContactPhone(e.target.value)}
+              />
+            </div>
+          </div>
 
-        <button className={styles.submit} disabled={loading}>
-          {loading ? "Creating account…" : "Start free trial"}
-        </button>
-      </form>
+          <div>
+            <label htmlFor="password" className="label">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              required
+              minLength={6}
+              autoComplete="new-password"
+              className="input"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <div className="hint">At least 6 characters.</div>
+          </div>
+
+          <button className="btn btn-primary btn-lg btn-block" disabled={loading}>
+            {loading ? "Creating account…" : "Start free trial"}
+          </button>
+        </form>
+      </div>
 
       <div className={styles.altLink}>
         Already have an account? <a href="/login">Log in</a>

@@ -2,6 +2,8 @@
 
 import { useRef } from "react";
 import { addCategory } from "./actions";
+import { Plus } from "@/app/components/icons";
+import styles from "../dashboard.module.css";
 
 export default function AddCategoryForm({ restaurantId }: { restaurantId: string }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -13,36 +15,21 @@ export default function AddCategoryForm({ restaurantId }: { restaurantId: string
         await addCategory(formData);
         formRef.current?.reset();
       }}
-      style={{ display: "flex", gap: 8, marginTop: 8 }}
+      className={styles.addRow}
     >
       <input type="hidden" name="restaurant_id" value={restaurantId} />
+      <label htmlFor="new-category" className="sr-only">
+        Category name
+      </label>
       <input
+        id="new-category"
         name="name"
-        placeholder="New category name (e.g. Desserts)"
+        placeholder="Category name, e.g. Desserts"
         required
-        style={{
-          flex: 1,
-          padding: "8px 10px",
-          fontSize: 13,
-          border: "1px solid #d8d2c2",
-          borderRadius: 6,
-          font: "inherit",
-        }}
+        className="input"
       />
-      <button
-        type="submit"
-        style={{
-          padding: "8px 14px",
-          fontSize: 13,
-          fontWeight: 600,
-          background: "#0e4749",
-          color: "#fff",
-          border: "none",
-          borderRadius: 6,
-          cursor: "pointer",
-        }}
-      >
-        Add category
+      <button type="submit" className="btn btn-primary">
+        <Plus /> Add category
       </button>
     </form>
   );

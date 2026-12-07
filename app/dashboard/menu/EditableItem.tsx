@@ -3,8 +3,15 @@
 import { useState } from "react";
 import { updateItem } from "./actions";
 import type { MenuItem } from "@/lib/types";
+import styles from "../dashboard.module.css";
 
-export default function EditableItem({ item }: { item: MenuItem }) {
+export default function EditableItem({
+  item,
+  currency,
+}: {
+  item: MenuItem;
+  currency: string;
+}) {
   const [editing, setEditing] = useState(false);
 
   if (editing) {
@@ -14,41 +21,42 @@ export default function EditableItem({ item }: { item: MenuItem }) {
           await updateItem(formData);
           setEditing(false);
         }}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 6,
-          padding: "10px 0",
-          borderBottom: "1px solid #f1ece0",
-        }}
+        className={styles.editForm}
+        onKeyDown={(e) => e.key === "Escape" && setEditing(false)}
       >
         <input type="hidden" name="id" value={item.id} />
         <input
           name="name"
           defaultValue={item.name}
           placeholder="Item name"
+          aria-label="Item name"
           autoFocus
-          style={inputStyle}
+          className="input input-sm"
         />
         <input
           name="description"
           defaultValue={item.description ?? ""}
           placeholder="Description (optional)"
-          style={inputStyle}
+          aria-label="Description"
+          className="input input-sm"
         />
-        <input
-          name="price"
-          type="number"
-          step="0.01"
-          defaultValue={item.price}
-          placeholder="Price"
-          style={{ ...inputStyle, maxWidth: 120 }}
-        />
-        <div style={{ display: "flex", gap: 8 }}>
-          <button type="submit" style={{ fontSize: 12 }}>
+        <div className={styles.editRow}>
+          <input
+            name="price"
+            type="number"
+            step="0.01"
+            min="0"
+            inputMode="decimal"
+            defaultValue={item.price}
+            placeholder="Price"
+            aria-label="Price"
+            className={`input input-sm ${styles.priceInput}`}
+            style={{ width: 120 }}
+          />
+          <button type="submit" className="btn btn-primary btn-sm">
             Save
           </button>
-          <button type="button" onClick={() => setEditing(false)} style={{ fontSize: 12 }}>
+          <button type="button" onClick={() => setEditing(false)} className="btn btn-ghost btn-sm">
             Cancel
           </button>
         </div>
@@ -57,45 +65,28 @@ export default function EditableItem({ item }: { item: MenuItem }) {
   }
 
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "flex-start",
-        gap: 10,
-        padding: "10px 0",
-        borderBottom: "1px solid #f1ece0",
-      }}
+    <button
+      onClick={() => setEditing(true)}
+      className={styles.editTrigger}
+      title="Click to edit"
+      style={{ display: "flex", gap: 16, alignItems: "baseline" }}
     >
-      <button
-        onClick={() => setEditing(true)}
-        style={{
-          background: "none",
-          border: "none",
-          padding: 0,
-          font: "inherit",
-          textAlign: "left",
-          cursor: "pointer",
-          flex: 1,
-        }}
-        title="Click to edit"
-      >
-        <div style={{ fontWeight: 500 }}>{item.name}</div>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span className={styles.itemName} style={{ display: "block" }}>
+          {item.name}
+        </span>
         {item.description && (
-          <div style={{ fontSize: 12.5, color: "#6e6457" }}>{item.description}</div>
+          <span className={styles.itemDesc} style={{ display: "block" }}>
+            {item.description}
+          </span>
         )}
-      </button>
-      <div style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+      </span>
+      <span className={styles.price}>
+        <span className="muted" style={{ fontSize: 12, fontWeight: 500, marginRight: 4 }}>
+          {currency}
+        </span>
         {item.price}
-      </div>
-    </div>
+      </span>
+    </button>
   );
 }
-
-const inputStyle: React.CSSProperties = {
-  padding: "6px 8px",
-  fontSize: 13,
-  border: "1px solid #d8d2c2",
-  borderRadius: 5,
-  font: "inherit",
-};
