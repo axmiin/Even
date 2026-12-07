@@ -3,6 +3,8 @@ export const dynamic = "force-dynamic";
 import { getOwnerRestaurant } from "@/lib/owner-data";
 import LogoUpload from "./LogoUpload";
 import { updateRestaurantProfile } from "./actions";
+import EmptyState from "../EmptyState";
+import styles from "../dashboard.module.css";
 
 const CURRENCIES = ["MVR", "USD", "EUR", "GBP", "INR", "LKR"];
 
@@ -11,115 +13,78 @@ export default async function SettingsPage() {
 
   if (!restaurant) {
     return (
-      <div style={{ padding: "40px 20px", maxWidth: 480, margin: "0 auto" }}>
-        <p>No restaurant is linked to your account yet.</p>
-      </div>
+      <EmptyState
+        title="No restaurant linked yet"
+        body="We couldn't find a restaurant for this account."
+      />
     );
   }
 
   return (
-    <div style={{ maxWidth: 520, margin: "0 auto", padding: "32px 20px" }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 20,
-        }}
-      >
-        <h1 style={{ fontSize: 22, margin: 0 }}>Settings</h1>
-        <a href="/dashboard" style={{ fontSize: 13 }}>
-          &larr; Back
-        </a>
+    <div className={styles.narrow} style={{ maxWidth: 640 }}>
+      <div className={styles.pageHead}>
+        <div>
+          <h1>Settings</h1>
+          <p className={styles.pageSub}>How your restaurant appears to customers.</p>
+        </div>
       </div>
 
-      <div
-        style={{
-          border: "1px solid #e6dcc5",
-          borderRadius: 10,
-          padding: 20,
-          marginBottom: 20,
-        }}
-      >
-        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>Logo</div>
+      <section className={`card ${styles.settingsCard}`}>
+        <h2>Logo</h2>
+        <p>Shown at the top of your public menu. A square image works best.</p>
         <LogoUpload restaurantId={restaurant.id} currentUrl={restaurant.logo_url} />
-      </div>
+      </section>
 
-      <form
-        action={updateRestaurantProfile}
-        style={{
-          border: "1px solid #e6dcc5",
-          borderRadius: 10,
-          padding: 20,
-          display: "flex",
-          flexDirection: "column",
-          gap: 14,
-        }}
-      >
+      <form action={updateRestaurantProfile} className={`card ${styles.settingsCard}`}>
+        <h2>Restaurant details</h2>
+        <p>Changes appear on your menu straight away.</p>
         <input type="hidden" name="id" value={restaurant.id} />
 
-        <div>
-          <label style={labelStyle}>Restaurant name</label>
-          <input
-            name="name"
-            defaultValue={restaurant.name}
-            required
-            style={inputStyle}
-          />
-        </div>
+        <div className={styles.fields}>
+          <div>
+            <label htmlFor="name" className="label">
+              Restaurant name
+            </label>
+            <input
+              id="name"
+              name="name"
+              defaultValue={restaurant.name}
+              required
+              className="input"
+            />
+          </div>
 
-        <div>
-          <label style={labelStyle}>Currency</label>
-          <select name="currency" defaultValue={restaurant.currency} style={inputStyle}>
-            {CURRENCIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
+          <div>
+            <label htmlFor="currency" className="label">
+              Currency
+            </label>
+            <select
+              id="currency"
+              name="currency"
+              defaultValue={restaurant.currency}
+              className="input"
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <div>
-          <label style={labelStyle}>Subdomain</label>
-          <div style={{ fontSize: 14, color: "#6e6457" }}>
-            {restaurant.subdomain}{" "}
-            <span style={{ fontSize: 12 }}>(contact support to change this)</span>
+          <div>
+            <span className="label">Menu address</span>
+            <div className={styles.readonly}>{restaurant.subdomain}</div>
+            <div className="hint">Contact support to change your address.</div>
           </div>
         </div>
 
-        <button
-          type="submit"
-          style={{
-            padding: "10px 16px",
-            fontSize: 14,
-            fontWeight: 600,
-            background: "#0e4749",
-            color: "#fff",
-            border: "none",
-            borderRadius: 6,
-            cursor: "pointer",
-            alignSelf: "flex-start",
-          }}
-        >
-          Save changes
-        </button>
+        <div className={styles.formFooter} style={{ marginTop: 24 }}>
+          <button type="submit" className="btn btn-primary">
+            Save changes
+          </button>
+        </div>
       </form>
     </div>
   );
 }
-
-const labelStyle: React.CSSProperties = {
-  display: "block",
-  fontSize: 13,
-  fontWeight: 600,
-  marginBottom: 6,
-};
-
-const inputStyle: React.CSSProperties = {
-  width: "100%",
-  padding: "9px 11px",
-  fontSize: 14,
-  border: "1px solid #d8d2c2",
-  borderRadius: 6,
-  font: "inherit",
-};

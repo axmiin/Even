@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { setRestaurantLogo } from "./actions";
+import { ImageIcon } from "@/app/components/icons";
+import styles from "../dashboard.module.css";
 
 export default function LogoUpload({
   restaurantId,
@@ -44,40 +46,31 @@ export default function LogoUpload({
   }
 
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-      {currentUrl ? (
-        <img
-          src={currentUrl}
-          alt="Logo"
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: 10,
-            objectFit: "cover",
-            border: "1px solid #e6dcc5",
-          }}
-        />
-      ) : (
-        <div
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: 10,
-            border: "1px dashed #d8d2c2",
-          }}
-        />
+    <div>
+      <div className={styles.logoRow}>
+        {currentUrl ? (
+          <img src={currentUrl} alt="Current logo" className={styles.logoPreview} />
+        ) : (
+          <div className={styles.logoEmpty}>
+            <ImageIcon size={22} />
+          </div>
+        )}
+        <label className="btn btn-sm" style={{ cursor: "pointer" }}>
+          {uploading ? "Uploading…" : currentUrl ? "Change logo" : "Upload logo"}
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFile}
+            className="sr-only"
+          />
+        </label>
+      </div>
+      {error && (
+        <div className="alert alert-error" role="alert" style={{ marginTop: 12 }}>
+          {error}
+        </div>
       )}
-      <label style={{ fontSize: 13, cursor: "pointer", color: "#0e4749", fontWeight: 600 }}>
-        {uploading ? "Uploading…" : currentUrl ? "Change logo" : "Upload logo"}
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          onChange={handleFile}
-          style={{ display: "none" }}
-        />
-      </label>
-      {error && <span style={{ fontSize: 12, color: "#a3342b" }}>{error}</span>}
     </div>
   );
 }
