@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./MenuView.module.css";
 import type { Category, PublicRestaurant } from "@/lib/types";
 
@@ -18,36 +18,65 @@ export default function MenuView({
   categories: Category[];
 }) {
   // Customers don't need to see empty sections.
-  const categories = allCategories.filter((c) => c.menu_items.length > 0);
+  const categories = useMemo(
+    () => allCategories.filter((c) => c.menu_items.length > 0),
+    [allCategories]
+  );
   const [activeId, setActiveId] = useState(categories[0]?.id ?? "");
+  const headerRef = useRef<HTMLElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
+  // Track which category is under the sticky header as the page scrolls.
+  // At the very bottom, the last category wins even if it's too short to
+  // reach the top of the screen.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 0;
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 4;
+
+      let current = categories[0]?.id ?? "";
+      if (atBottom && categories.length) {
+        current = categories[categories.length - 1].id;
+      } else {
+        for (const cat of categories) {
+          const el = sectionRefs.current[cat.id];
+          if (el && el.getBoundingClientRect().top <= headerBottom + 24) {
+            current = cat.id;
           }
-        });
-      },
-      { rootMargin: "-130px 0px -65% 0px", threshold: 0 }
-    );
+        }
+      }
+      setActiveId(current);
+    }
 
-    Object.values(sectionRefs.current).forEach((el) => {
-      if (el) observer.observe(el);
-    });
+    function onScroll() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
 
-    return () => observer.disconnect();
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, [categories]);
 
-  // Keep the active category chip visible in the horizontal strip.
+  // Slide the category bar sideways so the active chip stays in view.
+  // Scrolls only the bar itself, never the page.
   useEffect(() => {
-    chipRefs.current[activeId]?.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-    });
+    const nav = navRef.current;
+    const chip = chipRefs.current[activeId];
+    if (!nav || !chip) return;
+    const target = chip.offsetLeft - (nav.clientWidth - chip.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
   }, [activeId]);
 
   function scrollTo(id: string) {
@@ -56,7 +85,7 @@ export default function MenuView({
 
   return (
     <div className={styles.page}>
-      <header className={styles.top}>
+      <header className={styles.top} ref={headerRef}>
         <div className={styles.brand}>
           {restaurant.logo_url ? (
             <img src={restaurant.logo_url} alt="" className={styles.logo} />
@@ -69,7 +98,7 @@ export default function MenuView({
         </div>
 
         {categories.length > 1 && (
-          <nav className={styles.cats} aria-label="Menu categories">
+          <nav className={styles.cats} aria-label="Menu categories" ref={navRef}>
             {categories.map((cat) => (
               <button
                 key={cat.id}
@@ -116,6 +145,7 @@ export default function MenuView({
               </span>
             </div>
 
+            <div className={styles.items}>
             {cat.menu_items.map((item) => (
               <div key={item.id} className={styles.item}>
                 <div>
@@ -127,6 +157,7 @@ export default function MenuView({
                 <div className={styles.price}>{formatPrice(item.price)}</div>
               </div>
             ))}
+            </div>
           </section>
         ))}
       </main>

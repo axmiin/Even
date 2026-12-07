@@ -111,7 +111,6 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 4px;
 }
 
 .catHead h2 {
@@ -134,8 +133,9 @@
   border-bottom: 1px solid var(--line);
 }
 
-.item:last-child {
-  border-bottom: none;
+.items {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
 }
 
 .name {
