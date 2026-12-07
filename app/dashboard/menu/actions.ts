@@ -2,6 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import {
+  cleanRows,
+  newCategoryNames,
+  planItems,
+  type CsvRow,
+  type ExistingItem,
+} from "@/lib/menu-import";
 
 // ---------- Categories ----------
 
@@ -80,96 +87,73 @@ export async function moveCategory(formData: FormData) {
 
 // ---------- CSV import (merge: update/add, never delete) ----------
 
-type CsvRow = {
-  category: string;
-  name: string;
-  description?: string;
-  price: string | number;
-};
+const BATCH = 500;
 
 export async function importMenuRows(restaurantId: string, rows: CsvRow[]) {
   const supabase = await createClient();
+  const { clean, skipped: skippedInvalid } = cleanRows(rows);
 
+  // 1. Existing categories (one query), then create any missing ones in bulk.
   const { data: existingCategories } = await supabase
     .from("categories")
     .select("id, name, sort_order")
     .eq("restaurant_id", restaurantId);
 
-  const categoryByName = new Map(
-    (existingCategories || []).map((c) => [c.name.trim().toLowerCase(), c])
+  const categoryIdByKey = new Map<string, string>(
+    (existingCategories || []).map((c) => [c.name.trim().toLowerCase(), c.id])
   );
-  let nextCategorySort = existingCategories?.length ?? 0;
 
-  let updated = 0;
-  let added = 0;
-  let skipped = 0;
-
-  for (const row of rows) {
-    const categoryName = (row.category || "").trim();
-    const itemName = (row.name || "").trim();
-    const price = parseFloat(String(row.price));
-
-    if (!categoryName || !itemName || isNaN(price)) {
-      skipped++;
-      continue;
-    }
-
-    const key = categoryName.toLowerCase();
-    let category = categoryByName.get(key);
-
-    if (!category) {
-      const { data: newCat } = await supabase
-        .from("categories")
-        .insert({
+  const missing = newCategoryNames(clean, new Set(categoryIdByKey.keys()));
+  if (missing.length > 0) {
+    const start = existingCategories?.length ?? 0;
+    const { data: created } = await supabase
+      .from("categories")
+      .insert(
+        missing.map((name, i) => ({
           restaurant_id: restaurantId,
-          name: categoryName,
-          sort_order: nextCategorySort++,
-        })
-        .select("id, name, sort_order")
-        .single();
-
-      if (!newCat) {
-        skipped++;
-        continue;
-      }
-      category = newCat;
-      categoryByName.set(key, category);
-    }
-
-    const { data: existingItem } = await supabase
-      .from("menu_items")
-      .select("id")
-      .eq("category_id", category.id)
-      .ilike("name", itemName)
-      .maybeSingle();
-
-    const description = (row.description || "").trim() || null;
-
-    if (existingItem) {
-      await supabase
-        .from("menu_items")
-        .update({ description, price })
-        .eq("id", existingItem.id);
-      updated++;
-    } else {
-      const { count } = await supabase
-        .from("menu_items")
-        .select("id", { count: "exact", head: true })
-        .eq("category_id", category.id);
-
-      await supabase.from("menu_items").insert({
-        category_id: category.id,
-        name: itemName,
-        description,
-        price,
-        sort_order: count ?? 0,
-      });
-      added++;
+          name,
+          sort_order: start + i,
+        }))
+      )
+      .select("id, name");
+    for (const c of created || []) {
+      categoryIdByKey.set(c.name.trim().toLowerCase(), c.id);
     }
   }
 
+  // 2. Existing items in those categories (paged: the API returns at most
+  //    1000 rows per request).
+  const categoryIds = [...new Set(categoryIdByKey.values())];
+  const existingItems: ExistingItem[] = [];
+  for (let from = 0; categoryIds.length > 0; from += 1000) {
+    const { data } = await supabase
+      .from("menu_items")
+      .select("id, category_id, name, sort_order")
+      .in("category_id", categoryIds)
+      .order("id")
+      .range(from, from + 999);
+    existingItems.push(...((data as ExistingItem[]) || []));
+    if (!data || data.length < 1000) break;
+  }
+
+  // 3. Decide in memory, then write in bulk.
+  const plan = planItems(clean, categoryIdByKey, existingItems);
+
+  for (let i = 0; i < plan.updates.length; i += BATCH) {
+    await supabase
+      .from("menu_items")
+      .upsert(plan.updates.slice(i, i + BATCH), { onConflict: "id" });
+  }
+  for (let i = 0; i < plan.inserts.length; i += BATCH) {
+    await supabase.from("menu_items").insert(plan.inserts.slice(i, i + BATCH));
+  }
+
   revalidatePath("/dashboard/menu");
-  return { updated, added, skipped };
+  return {
+    updated: plan.updated,
+    added: plan.added,
+    skipped: skippedInvalid + plan.skipped,
+  };
 }
 
 // ---------- Items ----------
