@@ -86,6 +86,20 @@ export default async function MarketingHome() {
         </div>
 
         <div className={styles.heroVisual} aria-hidden="true">
+          <div className={`${styles.float} ${styles.floatQr}`}>
+            <Qr />
+            <div>
+              <b>Scan to view</b>
+              <span>huvan.even.menu</span>
+            </div>
+          </div>
+          <div className={`${styles.float} ${styles.floatEdit}`}>
+            <span className={styles.floatDot} />
+            <div>
+              <b>Price updated</b>
+              <span>Flat White &middot; 45 &rarr; 48</span>
+            </div>
+          </div>
           <div className={styles.phone}>
             <div className={styles.phoneScreen}>
               <div className={styles.pHead}>
@@ -104,7 +118,7 @@ export default async function MarketingHome() {
                   <div className={styles.pCat}>{cat.name}</div>
                   {cat.items.map((it) => (
                     <div key={it.name} className={styles.pItem}>
-                      <div>
+                      <div className={styles.pText}>
                         <div className={styles.pName}>{it.name}</div>
                         <div className={styles.pDesc}>{it.desc}</div>
                       </div>
@@ -123,32 +137,72 @@ export default async function MarketingHome() {
           <h2>Everything a menu needs. Nothing it doesn&apos;t.</h2>
           <p>Built for busy owners and hungry customers alike.</p>
         </div>
-        <div className={styles.features}>
-          <Feature
-            title="Your own address"
-            icon={
-              <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-            }
-          >
-            Every restaurant gets its own web address that customers can
-            bookmark, or scan from a table card. No login needed to browse.
-          </Feature>
-          <Feature
-            title="Edit it yourself"
-            icon={<path d="M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4" />}
-          >
-            Rename a dish, change a price or swap a category photo in
-            seconds. Or update the whole menu at once with a spreadsheet.
-          </Feature>
-          <Feature
-            title="Made for phones"
-            icon={
-              <path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 15h2" />
-            }
-          >
-            A fast, uncluttered menu that works on any phone, in light or
-            dark mode, with categories customers can jump straight to.
-          </Feature>
+        <div className={styles.bento} aria-label="Features">
+          <article className={`${styles.card} ${styles.cardWide}`}>
+            <div className={`${styles.art} ${styles.artLink}`} aria-hidden="true">
+              <div className={styles.browser}>
+                <div className={styles.browserBar}>
+                  <i /><i /><i />
+                  <span className={styles.url}>huvan-cafe.even.menu</span>
+                </div>
+                <div className={styles.browserBody}>
+                  <span className={styles.skel} style={{ width: "40%" }} />
+                  <span className={styles.skel} style={{ width: "70%" }} />
+                  <span className={styles.skel} style={{ width: "55%" }} />
+                </div>
+              </div>
+              <div className={styles.qrCard}>
+                <Qr size={64} />
+                <span>Table 4</span>
+              </div>
+            </div>
+            <h3>Your own address</h3>
+            <p>
+              Every restaurant gets its own web address that customers can
+              bookmark, or scan from a table card. No login needed to browse.
+            </p>
+          </article>
+
+          <article className={styles.card}>
+            <div className={`${styles.art} ${styles.artEdit}`} aria-hidden="true">
+              <div className={styles.editRow}>
+                <span>Flat White</span>
+                <span className={styles.editInput}>48</span>
+              </div>
+              <div className={styles.editRow}>
+                <span>Iced Latte</span>
+                <span>50</span>
+              </div>
+              <div className={styles.csv}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v4h16v-4" /></svg>
+                menu.csv
+              </div>
+            </div>
+            <h3>Edit it yourself</h3>
+            <p>
+              Rename a dish, change a price or swap a category photo in
+              seconds. Or update the whole menu at once with a spreadsheet.
+            </p>
+          </article>
+
+          <article className={`${styles.card} ${styles.cardFull}`}>
+            <div className={`${styles.art} ${styles.artPhones}`} aria-hidden="true">
+              <MiniPhone dark={false} />
+              <MiniPhone dark />
+              <div className={styles.jump}>
+                <span className={styles.jumpActive}>Coffee</span>
+                <span>Breakfast</span>
+                <span>Desserts</span>
+              </div>
+            </div>
+            <div className={styles.cardText}>
+              <h3>Made for phones</h3>
+              <p>
+                A fast, uncluttered menu that works on any phone, in light or
+                dark mode, with categories customers can jump straight to.
+              </p>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -157,12 +211,32 @@ export default async function MarketingHome() {
           <h2>Up and running in minutes</h2>
         </div>
         <ol className={styles.steps}>
-          <li>
+          <li className={styles.step}>
+            <div className={styles.stepArt} aria-hidden="true">
+              <div className={styles.field}>
+                <small>Restaurant address</small>
+                <div className={styles.fieldInput}>
+                  huvan-cafe<em>.even.menu</em>
+                </div>
+              </div>
+              <div className={styles.fakeBtn}>Start free trial</div>
+            </div>
             <span className={styles.stepNum}>1</span>
             <h3>Create your account</h3>
             <p>Pick your restaurant&apos;s address and start your free trial.</p>
           </li>
-          <li>
+          <li className={styles.step}>
+            <div className={styles.stepArt} aria-hidden="true">
+              <div className={styles.editRow}>
+                <span>Coffee</span>
+                <span className={styles.pill}>3 items</span>
+              </div>
+              <div className={styles.editRow}>
+                <span>Breakfast</span>
+                <span className={styles.pill}>2 items</span>
+              </div>
+              <div className={styles.addRow}>+ Add item</div>
+            </div>
             <span className={styles.stepNum}>2</span>
             <h3>Add your menu</h3>
             <p>
@@ -170,7 +244,14 @@ export default async function MarketingHome() {
               fill in everything at once.
             </p>
           </li>
-          <li>
+          <li className={styles.step}>
+            <div className={`${styles.stepArt} ${styles.stepShare}`} aria-hidden="true">
+              <Qr size={56} />
+              <div className={styles.copied}>
+                <span>huvan-cafe.even.menu</span>
+                <b>Copy</b>
+              </div>
+            </div>
             <span className={styles.stepNum}>3</span>
             <h3>Share it</h3>
             <p>
@@ -180,7 +261,6 @@ export default async function MarketingHome() {
           </li>
         </ol>
       </section>
-
       <section className={styles.finalCta}>
         <h2>Ready to simplify your menu?</h2>
         <p>Start your 30-day free trial today. No card required.</p>
@@ -199,33 +279,30 @@ export default async function MarketingHome() {
   );
 }
 
-function Feature({
-  title,
-  icon,
-  children,
-}: {
-  title: string;
-  icon: React.ReactNode;
-  children: React.ReactNode;
-}) {
+function Qr({ size = 44 }: { size?: number }) {
+  // Decorative QR-style glyph (not a real code).
+  const cells = "1110111100101110101000111010101101111101".split("");
   return (
-    <div className={styles.feature}>
-      <div className={styles.featureIcon}>
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {icon}
-        </svg>
-      </div>
-      <h3>{title}</h3>
-      <p>{children}</p>
+    <svg width={size} height={size} viewBox="0 0 7 7" className={styles.qr} aria-hidden="true">
+      <path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0z" fill="none" stroke="currentColor" strokeWidth="0.7" />
+      <path d="M1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1z" fill="currentColor" />
+      {cells.slice(0, 16).map((v, i) =>
+        v === "1" ? <rect key={i} x={4 + (i % 3)} y={4 + Math.floor(i / 3)} width="1" height="1" fill="currentColor" /> : null,
+      )}
+    </svg>
+  );
+}
+
+function MiniPhone({ dark }: { dark: boolean }) {
+  return (
+    <div className={`${styles.mini} ${dark ? styles.miniDark : ""}`}>
+      <b>Huvan Café</b>
+      {[["Flat White", "45"], ["Iced Latte", "50"], ["Cold Brew", "55"]].map(([n, p]) => (
+        <div key={n} className={styles.miniRow}>
+          <span>{n}</span>
+          <span>{p}</span>
+        </div>
+      ))}
     </div>
   );
 }
