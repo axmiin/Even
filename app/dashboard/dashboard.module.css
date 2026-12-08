@@ -220,8 +220,22 @@
   margin-top: 16px;
 }
 
-.stat {
-  padding: 20px 24px;
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 14px 2px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.metaRow strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.metaDot {
+  opacity: 0.6;
 }
 
 .statValue {
@@ -719,20 +733,13 @@
 /* ---------- drag to reorder ---------- */
 
 .sortRow {
-  display: flex;
-  align-items: stretch;
-  gap: 4px;
   position: relative;
-}
-
-.sortBody {
-  flex: 1;
-  min-width: 0;
 }
 
 .dragHandle {
   flex: none;
-  width: 28px;
+  width: 24px;
+  height: 32px;
   display: grid;
   place-items: center;
   border: none;
@@ -794,4 +801,24 @@
 .tagSpecial {
   background: var(--accent-soft);
   color: var(--accent-soft-ink);
+}
+
+/* While a category is being dragged, show only the headers. */
+.collapsing .items,
+.collapsing .addItem {
+  display: none;
+}
+
+.collapsing .catHeader {
+  border-bottom: none;
+}
+
+.placeholder {
+  opacity: 0.35;
+  filter: none;
+}
+
+.overlay {
+  cursor: grabbing;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.22));
 }

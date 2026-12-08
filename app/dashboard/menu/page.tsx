@@ -1,14 +1,14 @@
 export const dynamic = "force-dynamic";
 
 import { getOwnerRestaurant, getOwnerMenu } from "@/lib/owner-data";
-import { ChevronDown, ChevronUp, Trash } from "@/app/components/icons";
+import { Trash } from "@/app/components/icons";
 import AddCategoryForm from "./AddCategoryForm";
 import AddItemForm from "./AddItemForm";
 import CategoryImageUpload from "./CategoryImageUpload";
 import EditableCategoryName from "./EditableCategoryName";
 import EditableItem from "./EditableItem";
-import { deleteCategory, moveCategory, deleteItem, moveItem, reorderCategories, reorderItems } from "./actions";
-import SortableList from "./SortableList";
+import { deleteCategory, deleteItem, reorderCategories, reorderItems } from "./actions";
+import SortableList, { DragHandle } from "./SortableList";
 import CsvTools from "./CsvTools";
 import ConfirmButton from "../ConfirmButton";
 import EmptyState from "../EmptyState";
@@ -46,12 +46,14 @@ export default async function MenuEditorPage() {
 
       <SortableList
         label="category"
+        collapseOnDrag
         onReorder={reorderCategories}
-        entries={categories.map((cat, i) => ({
+        entries={categories.map((cat) => ({
           id: cat.id,
           node: (
         <section className={`card ${styles.category}`}>
           <div className={styles.catHeader}>
+            <DragHandle />
             <CategoryImageUpload
               restaurantId={restaurant.id}
               categoryId={cat.id}
@@ -65,22 +67,6 @@ export default async function MenuEditorPage() {
             </div>
 
             <div className={styles.actions}>
-              <form action={moveCategory}>
-                <input type="hidden" name="restaurant_id" value={restaurant.id} />
-                <input type="hidden" name="id" value={cat.id} />
-                <input type="hidden" name="direction" value="up" />
-                <IconButton label="Move category up" disabled={i === 0}>
-                  <ChevronUp />
-                </IconButton>
-              </form>
-              <form action={moveCategory}>
-                <input type="hidden" name="restaurant_id" value={restaurant.id} />
-                <input type="hidden" name="id" value={cat.id} />
-                <input type="hidden" name="direction" value="down" />
-                <IconButton label="Move category down" disabled={i === categories.length - 1}>
-                  <ChevronDown />
-                </IconButton>
-              </form>
               <form action={deleteCategory}>
                 <input type="hidden" name="id" value={cat.id} />
                 <ConfirmButton
@@ -101,30 +87,15 @@ export default async function MenuEditorPage() {
             <SortableList
               label="item"
               onReorder={reorderItems}
-              entries={cat.menu_items.map((item, j) => ({
+              entries={cat.menu_items.map((item) => ({
                 id: item.id,
                 node: (
               <div className={styles.item}>
+                <DragHandle />
                 <div className={styles.itemMain}>
                   <EditableItem item={item} currency={restaurant.currency} />
                 </div>
                 <div className={styles.itemActions}>
-                  <form action={moveItem}>
-                    <input type="hidden" name="category_id" value={cat.id} />
-                    <input type="hidden" name="id" value={item.id} />
-                    <input type="hidden" name="direction" value="up" />
-                    <IconButton label="Move item up" disabled={j === 0}>
-                      <ChevronUp />
-                    </IconButton>
-                  </form>
-                  <form action={moveItem}>
-                    <input type="hidden" name="category_id" value={cat.id} />
-                    <input type="hidden" name="id" value={item.id} />
-                    <input type="hidden" name="direction" value="down" />
-                    <IconButton label="Move item down" disabled={j === cat.menu_items.length - 1}>
-                      <ChevronDown />
-                    </IconButton>
-                  </form>
                   <form action={deleteItem}>
                     <input type="hidden" name="id" value={item.id} />
                     <ConfirmButton
@@ -155,27 +126,5 @@ export default async function MenuEditorPage() {
         <AddCategoryForm restaurantId={restaurant.id} />
       </section>
     </div>
-  );
-}
-
-function IconButton({
-  children,
-  label,
-  disabled,
-}: {
-  children: React.ReactNode;
-  label: string;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="submit"
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className="btn btn-ghost btn-icon"
-    >
-      {children}
-    </button>
   );
 }
