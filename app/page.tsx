@@ -101,7 +101,18 @@ export default async function MarketingHome() {
             </div>
           </div>
           <div className={styles.phone}>
+            <span className={`${styles.btnSide} ${styles.btnAction}`} />
+            <span className={`${styles.btnSide} ${styles.btnVolUp}`} />
+            <span className={`${styles.btnSide} ${styles.btnVolDn}`} />
+            <span className={`${styles.btnSide} ${styles.btnPower}`} />
             <div className={styles.phoneScreen}>
+              <span className={styles.island} />
+              <div className={styles.status}>
+                <span>9:41</span>
+                <span className={styles.statusIcons}>
+                  <i /><i /><i />
+                </span>
+              </div>
               <div className={styles.pHead}>
                 <div className={styles.pBrand}>
                   <span className={styles.pLogo}>H</span>

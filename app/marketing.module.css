@@ -132,22 +132,95 @@
 .phone {
   position: relative;
   z-index: 1;
-  width: 300px;
-  padding: 10px;
-  border-radius: 44px;
-  background: var(--ink);
-  box-shadow: var(--shadow-lg);
+  width: 292px;
+  padding: 5px;
+  border-radius: 54px;
+  /* titanium frame */
+  background: linear-gradient(145deg, #d9d6d2, #8d8a86 45%, #c9c5c0);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.25),
+    var(--shadow-lg);
 }
 
 .phoneScreen {
-  height: 560px;
+  position: relative;
+  height: 590px;
   overflow: hidden;
-  border-radius: 34px;
+  border-radius: 49px;
+  border: 5px solid #0a0a0a;
   background: var(--bg);
   color: var(--ink);
   padding-bottom: 20px;
   text-align: left;
 }
+
+.island {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 86px;
+  height: 25px;
+  border-radius: 999px;
+  background: #000;
+  z-index: 3;
+}
+
+.status {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 2;
+}
+
+.statusIcons {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.statusIcons i {
+  width: 12px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.statusIcons i:last-child {
+  width: 18px;
+  border-radius: 3px;
+}
+
+.homeBar {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--ink);
+  opacity: 0.85;
+}
+
+.btnSide {
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: #8d8a86;
+}
+
+.btnAction { left: -3px; top: 96px; height: 24px; }
+.btnVolUp { left: -3px; top: 140px; height: 44px; }
+.btnVolDn { left: -3px; top: 194px; height: 44px; }
+.btnPower { right: -3px; top: 160px; height: 70px; }
 
 .pText {
   flex: 1;
@@ -155,7 +228,7 @@
 }
 
 .pHead {
-  padding: 36px 18px 12px;
+  padding: 50px 18px 12px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -684,7 +757,7 @@
 }
 
 .floatQr {
-  left: -8px;
+  left: -40px;
   top: 38%;
 }
 
@@ -794,7 +867,7 @@
   }
 
   .phoneScreen {
-    height: 480px;
+    height: 500px;
   }
 }
 
