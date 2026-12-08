@@ -715,3 +715,83 @@
     padding: 14px 16px 16px;
   }
 }
+
+/* ---------- drag to reorder ---------- */
+
+.sortRow {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  position: relative;
+}
+
+.sortBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.dragHandle {
+  flex: none;
+  width: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: grab;
+  border-radius: 8px;
+  touch-action: none; /* lets touch drag start from the handle without scrolling */
+}
+
+.dragHandle:hover {
+  color: var(--ink);
+  background: var(--bg-subtle);
+}
+
+.sortDragging {
+  z-index: 10;
+  opacity: 0.92;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.18));
+}
+
+.sortDragging .dragHandle {
+  cursor: grabbing;
+}
+
+.flagRow {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+
+.flagRow label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.tagSold,
+.tagSpecial {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.tagSold {
+  background: var(--bg-subtle);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.tagSpecial {
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+}

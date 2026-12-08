@@ -21,7 +21,7 @@ export async function getMenu(restaurantId: string): Promise<Category[]> {
   const { data, error } = await supabase
     .from("categories")
     .select(
-      "id, name, image_url, sort_order, menu_items(id, name, description, price, sort_order)"
+      "id, name, image_url, sort_order, menu_items(id, name, description, price, sold_out, is_special, sort_order)"
     )
     .eq("restaurant_id", restaurantId)
     .order("sort_order", { ascending: true });

@@ -1,3 +1,4 @@
+import ThemeToggle from "@/app/components/ThemeToggle";
 import { getPublicRestaurant } from "@/lib/public-menu";
 import { getPublicMenuUrl } from "@/lib/public-url";
 import Logo from "./components/Logo";
@@ -36,6 +37,7 @@ export default async function MarketingHome() {
         <nav className={styles.nav}>
           <Logo />
           <div className={styles.navLinks}>
+            <ThemeToggle />
             <a href="/login" className="btn btn-ghost btn-sm">
               Log in
             </a>
