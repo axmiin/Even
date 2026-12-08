@@ -74,19 +74,19 @@ export default async function DashboardHome() {
         </div>
       </section>
 
-      <section className={styles.stats}>
-        <Stat label="Menu views" value={restaurant.view_count.toLocaleString()} />
-        <Stat
-          label={expired ? "Expired on" : "Access until"}
-          value={accessUntil.toLocaleDateString(undefined, {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          })}
-          note={expired ? undefined : `${daysLeft} day${daysLeft === 1 ? "" : "s"} left`}
-        />
-        <Stat label="Currency" value={restaurant.currency} />
-      </section>
+      <p className={styles.metaRow}>
+        <span>
+          <strong>{restaurant.view_count.toLocaleString()}</strong> menu views
+        </span>
+        <span className={styles.metaDot} aria-hidden="true">·</span>
+        <span>
+          {expired ? "Expired on" : "Access until"}{" "}
+          <strong>
+            {accessUntil.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+          </strong>
+          {!expired && <span className="muted"> ({daysLeft} day{daysLeft === 1 ? "" : "s"} left)</span>}
+        </span>
+      </p>
 
       <h2 className={styles.sectionTitle}>Manage</h2>
       <section className={styles.quickLinks}>
@@ -105,16 +105,6 @@ export default async function DashboardHome() {
           }
         />
       </section>
-    </div>
-  );
-}
-
-function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className={`card ${styles.stat}`}>
-      <div className={styles.cardLabel}>{label}</div>
-      <div className={styles.statValue}>{value}</div>
-      {note && <div className={styles.statNote}>{note}</div>}
     </div>
   );
 }
