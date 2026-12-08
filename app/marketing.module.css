@@ -272,8 +272,46 @@
   color: var(--bg);
 }
 
+.pBanner {
+  position: relative;
+  margin: 14px 18px 0;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+
+.pPhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  animation: heroFade 15s infinite;
+}
+
+.pPhoto:first-child {
+  opacity: 1;
+}
+
+@keyframes heroFade {
+  0% { opacity: 0; }
+  4%, 30% { opacity: 1; }
+  38%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pPhoto {
+    animation: none;
+  }
+  .pPhoto:not(:first-child) {
+    display: none;
+  }
+}
+
 .pSection {
-  padding: 18px 18px 0;
+  padding: 14px 18px 0;
 }
 
 .pCat {

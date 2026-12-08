@@ -24,6 +24,12 @@ const PREVIEW = [
   },
 ];
 
+const HERO_PHOTOS = [
+  "/hero/noodles.webp",
+  "/hero/plates.webp",
+  "/hero/pasta.webp",
+];
+
 export default async function MarketingHome() {
   const demo = await getPublicRestaurant("huvan-cafe");
   const demoUrl =
@@ -123,6 +129,21 @@ export default async function MarketingHome() {
                   <span>Breakfast</span>
                   <span>Desserts</span>
                 </div>
+              </div>
+              <div className={styles.pBanner}>
+                {HERO_PHOTOS.map((src, i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={src}
+                    src={src}
+                    alt=""
+                    width={640}
+                    height={480}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    className={styles.pPhoto}
+                    style={{ animationDelay: `${i * 5}s` }}
+                  />
+                ))}
               </div>
               {PREVIEW.map((cat) => (
                 <div key={cat.name} className={styles.pSection}>
