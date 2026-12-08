@@ -142,19 +142,11 @@ export default function MenuView({
               sectionRefs.current[cat.id] = el;
             }}
           >
-            {cat.image_url && (
-              <img
-                src={cat.image_url}
-                alt=""
-                loading="lazy"
-                className={styles.catImage}
-              />
-            )}
-            <div className={styles.catHead}>
-              <h2>{cat.name}</h2>
-              <span className={styles.catCount}>
-                {cat.menu_items.length} item{cat.menu_items.length === 1 ? "" : "s"}
-              </span>
+            <div className={styles.catBanner}>
+              {cat.image_url && (
+                <img src={cat.image_url} alt="" loading="lazy" className={styles.catImage} />
+              )}
+              <h2 className={cat.image_url ? styles.onImage : undefined}>{cat.name}</h2>
             </div>
 
             <div className={styles.items}>
@@ -166,7 +158,7 @@ export default function MenuView({
                     <div className={styles.desc}>{item.description}</div>
                   )}
                 </div>
-                <div className={styles.price}>{formatPrice(item.price)}</div>
+                <div className={styles.price}>{formatPrice(item.price)} {restaurant.currency}</div>
               </div>
             ))}
             </div>
