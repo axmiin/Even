@@ -1,3 +1,4 @@
+import ThemeToggle from "@/app/components/ThemeToggle";
 import { getOwnerRestaurant } from "@/lib/owner-data";
 import { getPublicMenuUrl } from "@/lib/public-url";
 import Logo from "../components/Logo";
@@ -24,6 +25,7 @@ export default async function DashboardLayout({
             {restaurant && <DashboardNav />}
           </div>
           <div className={styles.topbarRight}>
+            <ThemeToggle />
             {publicUrl && (
               <a
                 href={publicUrl}

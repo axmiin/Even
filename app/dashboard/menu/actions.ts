@@ -188,12 +188,14 @@ export async function updateItem(formData: FormData) {
   const name = (formData.get("name") as string)?.trim();
   const description = (formData.get("description") as string)?.trim() || null;
   const price = parseFloat(formData.get("price") as string) || 0;
+  const sold_out = formData.get("sold_out") === "on";
+  const is_special = formData.get("is_special") === "on";
   if (!name) return;
 
   const supabase = await createClient();
   await supabase
     .from("menu_items")
-    .update({ name, description, price })
+    .update({ name, description, price, sold_out, is_special })
     .eq("id", id);
 
   revalidatePath("/dashboard/menu");
@@ -229,5 +231,24 @@ export async function moveItem(formData: FormData) {
   await supabase.from("menu_items").update({ sort_order: b.sort_order }).eq("id", a.id);
   await supabase.from("menu_items").update({ sort_order: a.sort_order }).eq("id", b.id);
 
+  revalidatePath("/dashboard/menu");
+}
+
+// ---------- Drag-and-drop ordering ----------
+// RLS limits each update to rows the signed-in owner owns.
+
+export async function reorderCategories(ids: string[]) {
+  const supabase = await createClient();
+  await Promise.all(
+    ids.map((id, i) => supabase.from("categories").update({ sort_order: i }).eq("id", id))
+  );
+  revalidatePath("/dashboard/menu");
+}
+
+export async function reorderItems(ids: string[]) {
+  const supabase = await createClient();
+  await Promise.all(
+    ids.map((id, i) => supabase.from("menu_items").update({ sort_order: i }).eq("id", id))
+  );
   revalidatePath("/dashboard/menu");
 }

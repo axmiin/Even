@@ -39,8 +39,8 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Light by default; dark only when the visitor picks it (ThemeToggle). */
+:root[data-theme="dark"] {
     --bg: #0c0c0d;
     --bg-subtle: #141416;
     --surface: #17171a;
@@ -69,7 +69,6 @@
     --ring: 0 0 0 3px rgba(251, 146, 60, 0.3);
 
     color-scheme: dark;
-  }
 }
 
 * {

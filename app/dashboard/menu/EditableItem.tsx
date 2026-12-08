@@ -40,6 +40,14 @@ export default function EditableItem({
           aria-label="Description"
           className="input input-sm"
         />
+        <div className={styles.flagRow}>
+          <label>
+            <input type="checkbox" name="sold_out" defaultChecked={item.sold_out} /> Sold out
+          </label>
+          <label>
+            <input type="checkbox" name="is_special" defaultChecked={item.is_special} /> Chef&apos;s pick
+          </label>
+        </div>
         <div className={styles.editRow}>
           <input
             name="price"
@@ -74,6 +82,8 @@ export default function EditableItem({
       <span style={{ flex: 1, minWidth: 0 }}>
         <span className={styles.itemName} style={{ display: "block" }}>
           {item.name}
+          {item.is_special && <span className={styles.tagSpecial}>Chef&apos;s pick</span>}
+          {item.sold_out && <span className={styles.tagSold}>Sold out</span>}
         </span>
         {item.description && (
           <span className={styles.itemDesc} style={{ display: "block" }}>

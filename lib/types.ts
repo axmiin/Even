@@ -29,6 +29,8 @@ export type MenuItem = {
   name: string;
   description: string | null;
   price: number;
+  sold_out: boolean;
+  is_special: boolean;
   sort_order: number;
 };
 

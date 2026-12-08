@@ -1,5 +1,6 @@
 "use client";
 
+import ThemeToggle from "@/app/components/ThemeToggle";
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./MenuView.module.css";
 import type { Category, PublicRestaurant } from "@/lib/types";
@@ -8,6 +9,28 @@ function formatPrice(price: number) {
   return Number.isInteger(Number(price))
     ? String(price)
     : Number(price).toFixed(2);
+}
+
+// Soft placeholder while loading; fades the photo in; falls back to a plain tile on error.
+function BannerImage({ src }: { src: string }) {
+  const [state, setState] = useState<"loading" | "ok" | "error">("loading");
+  const ref = useRef<HTMLImageElement | null>(null);
+  useEffect(() => {
+    if (ref.current?.complete && ref.current.naturalWidth > 0) setState("ok");
+  }, []);
+  if (state === "error") return null;
+  return (
+    <img
+      ref={ref}
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onLoad={() => setState("ok")}
+      onError={() => setState("error")}
+      className={`${styles.catImage} ${state === "ok" ? styles.loaded : ""}`}
+    />
+  );
 }
 
 export default function MenuView({
@@ -108,6 +131,9 @@ export default function MenuView({
             </div>
           )}
           <h1>{restaurant.name}</h1>
+          <span style={{ marginLeft: "auto" }}>
+            <ThemeToggle />
+          </span>
         </div>
       </header>
 
@@ -142,18 +168,22 @@ export default function MenuView({
               sectionRefs.current[cat.id] = el;
             }}
           >
-            <div className={styles.catBanner}>
-              {cat.image_url && (
-                <img src={cat.image_url} alt="" loading="lazy" className={styles.catImage} />
-              )}
+            <div className={`${styles.catBanner} ${cat.image_url ? "" : styles.catPlain}`}>
+              {cat.image_url && <BannerImage src={cat.image_url} />}
               <h2 className={cat.image_url ? styles.onImage : undefined}>{cat.name}</h2>
             </div>
 
             <div className={styles.items}>
             {cat.menu_items.map((item) => (
-              <div key={item.id} className={styles.item}>
+              <div key={item.id} className={`${styles.item} ${item.sold_out ? styles.soldOut : ""}`}>
                 <div>
-                  <div className={styles.name}>{item.name}</div>
+                  <div className={styles.name}>
+                    {item.name}
+                    {item.is_special && !item.sold_out && (
+                      <span className={styles.special}>Chef&apos;s pick</span>
+                    )}
+                    {item.sold_out && <span className={styles.soldTag}>Sold out</span>}
+                  </div>
                   {item.description && (
                     <div className={styles.desc}>{item.description}</div>
                   )}

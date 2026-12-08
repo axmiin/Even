@@ -7,7 +7,8 @@ import AddItemForm from "./AddItemForm";
 import CategoryImageUpload from "./CategoryImageUpload";
 import EditableCategoryName from "./EditableCategoryName";
 import EditableItem from "./EditableItem";
-import { deleteCategory, moveCategory, deleteItem, moveItem } from "./actions";
+import { deleteCategory, moveCategory, deleteItem, moveItem, reorderCategories, reorderItems } from "./actions";
+import SortableList from "./SortableList";
 import CsvTools from "./CsvTools";
 import ConfirmButton from "../ConfirmButton";
 import EmptyState from "../EmptyState";
@@ -43,8 +44,13 @@ export default async function MenuEditorPage() {
 
       <CsvTools restaurantId={restaurant.id} categories={categories} />
 
-      {categories.map((cat, i) => (
-        <section key={cat.id} className={`card ${styles.category}`}>
+      <SortableList
+        label="category"
+        onReorder={reorderCategories}
+        entries={categories.map((cat, i) => ({
+          id: cat.id,
+          node: (
+        <section className={`card ${styles.category}`}>
           <div className={styles.catHeader}>
             <CategoryImageUpload
               restaurantId={restaurant.id}
@@ -92,8 +98,13 @@ export default async function MenuEditorPage() {
             {cat.menu_items.length === 0 && (
               <div className={styles.itemsEmpty}>No items yet. Add the first one below.</div>
             )}
-            {cat.menu_items.map((item, j) => (
-              <div key={item.id} className={styles.item}>
+            <SortableList
+              label="item"
+              onReorder={reorderItems}
+              entries={cat.menu_items.map((item, j) => ({
+                id: item.id,
+                node: (
+              <div className={styles.item}>
                 <div className={styles.itemMain}>
                   <EditableItem item={item} currency={restaurant.currency} />
                 </div>
@@ -126,14 +137,18 @@ export default async function MenuEditorPage() {
                   </form>
                 </div>
               </div>
-            ))}
+                ),
+              }))}
+            />
           </div>
 
           <div className={styles.addItem}>
             <AddItemForm categoryId={cat.id} />
           </div>
         </section>
-      ))}
+          ),
+        }))}
+      />
 
       <section className={styles.addCategory}>
         <h2>{categories.length === 0 ? "Add your first category" : "Add a category"}</h2>

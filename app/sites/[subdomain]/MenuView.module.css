@@ -108,7 +108,35 @@
   margin-bottom: 6px;
 }
 
+.catBanner:has(.catImage) {
+  aspect-ratio: 16 / 5;
+  min-height: 130px;
+  /* shimmer shows until the photo has loaded */
+  background: linear-gradient(100deg, var(--bg-subtle) 30%, var(--line) 50%, var(--bg-subtle) 70%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catBanner:has(.catImage) { animation: none; }
+}
+
+/* No photo: a calm tinted tile instead of an empty box */
+.catPlain {
+  background: linear-gradient(135deg, var(--accent-soft), var(--bg-subtle));
+  min-height: 72px;
+}
+
+.catPlain h2 {
+  color: var(--accent-soft-ink);
+}
+
 .catImage {
+  opacity: 0;
+  transition: opacity 0.35s ease;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -134,8 +162,8 @@
   padding-bottom: 40px;
 }
 
-.catBanner:has(.catImage) {
-  min-height: 150px;
+.loaded {
+  opacity: 1;
 }
 
 .item {
@@ -266,7 +294,7 @@
   }
 
   .catBanner:has(.catImage) {
-    min-height: 200px;
+    min-height: 160px;
   }
 
   .items {
@@ -292,4 +320,45 @@
   .catSection {
     scroll-margin-top: 80px;
   }
+}
+
+/* ---------- badges ---------- */
+
+.special,
+.soldTag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 8px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.special {
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+}
+
+.soldTag {
+  background: var(--bg-subtle);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.soldOut .name,
+.soldOut .desc,
+.soldOut .price {
+  opacity: 0.5;
+}
+
+.soldOut .price {
+  text-decoration: line-through;
+}
+
+.soldOut .soldTag {
+  opacity: 1;
 }
