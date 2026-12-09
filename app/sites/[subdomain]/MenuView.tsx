@@ -1,6 +1,7 @@
 "use client";
 
 import ThemeToggle from "@/app/components/ThemeToggle";
+import Badge from "@/app/components/Badge";
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./MenuView.module.css";
 import type { Category, PublicRestaurant } from "@/lib/types";
@@ -180,11 +181,11 @@ export default function MenuView({
                   <div className={styles.name}>
                     {item.name}
                     {item.is_special && !item.sold_out && (
-                      <span className={styles.special}>Chef&apos;s pick</span>
+                      <Badge kind="chef" />
                     )}
-                    {item.is_popular && !item.sold_out && <span className={styles.special}>Popular</span>}
+                    {item.is_popular && !item.sold_out && <Badge kind="popular" />}
                     {item.is_best_seller && !item.sold_out && (
-                      <span className={styles.special}>Best Seller</span>
+                      <Badge kind="best" />
                     )}
                     {item.sold_out && <span className={styles.soldTag}>Sold out</span>}
                   </div>

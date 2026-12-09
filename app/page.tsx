@@ -2,34 +2,32 @@ import ThemeToggle from "@/app/components/ThemeToggle";
 import { getPublicRestaurant } from "@/lib/public-menu";
 import { getPublicMenuUrl } from "@/lib/public-url";
 import qrcode from "qrcode-generator";
+import Badge from "./components/Badge";
 import Logo from "./components/Logo";
 import styles from "./marketing.module.css";
 
 export const dynamic = "force-dynamic";
 
-const PREVIEW = [
-  {
-    name: "Coffee",
-    items: [
-      { name: "Flat White", desc: "Double shot, steamed milk", price: "45" },
-      { name: "Iced Latte", desc: "Espresso over cold milk", price: "50" },
-      { name: "Cold Brew", desc: "Steeped 18 hours", price: "55" },
-    ],
-  },
-  {
-    name: "Breakfast",
-    items: [
-      { name: "Avocado Toast", desc: "Sourdough, chilli, lime", price: "95" },
-    ],
-  },
+const PREVIEW_TABS = ["Milkshakes", "Burgers", "Noodles", "Sandwiches"];
+const PREVIEW_ITEMS = [
+  { name: "Ferraro Milkshake", desc: "Ferraro chilled with ice cubes", price: "75", badge: "chef" as const },
+  { name: "Oreo Milkshake", price: "65", badge: "best" as const },
+  { name: "Kitkat Milkshake", desc: "Kitkat chilled with ice cubes", price: "70" },
+  { name: "Chocolate Milkshake", price: "60" },
+  { name: "Snikers Milkshake", price: "65" },
 ];
 
-// Sample restaurants (there is no public listing endpoint); all link to the live demo.
-const FEATURED = [
-  { name: "Huvan Café", desc: "Coffee & breakfast", initial: "H" },
+// Hand-picked "Top menus on Even". To add a restaurant, add its subdomain
+// slug here (the part before .even.menu). Slugs that can't be found, or whose
+// menu is disabled, are skipped automatically.
+const TOP_MENU_SLUGS = ["huvan-cafe"];
+
+// Shown only to fill the row when fewer than 3 real restaurants resolve.
+const SAMPLE_MENUS = [
   { name: "Olive & Fig", desc: "Mediterranean", initial: "O" },
   { name: "Ramen Ya", desc: "Japanese noodles", initial: "R" },
   { name: "Sunday Bakery", desc: "Pastries & bread", initial: "S" },
+  { name: "Harbour Grill", desc: "Seafood & steaks", initial: "H" },
 ];
 
 const QR_URL = "https://huvan-cafe.even.menu";
@@ -46,6 +44,20 @@ export default async function MarketingHome() {
     demo && demo.status !== "disabled"
       ? await getPublicMenuUrl("huvan-cafe")
       : null;
+
+  const resolved = (
+    await Promise.all(
+      TOP_MENU_SLUGS.map(async (slug) => {
+        const r = await getPublicRestaurant(slug);
+        if (!r || r.status === "disabled") return null;
+        const url = await getPublicMenuUrl(slug);
+        return url ? { name: r.name, logo: r.logo_url, url } : null;
+      })
+    )
+  ).filter((r): r is { name: string; logo: string | null; url: string } => !!r);
+  const fillers =
+    resolved.length < 3 ? SAMPLE_MENUS.slice(0, 4 - resolved.length) : [];
+  const logoUrl = demo?.logo_url ?? null;
 
   return (
     <div className={styles.page}>
@@ -135,29 +147,38 @@ export default async function MarketingHome() {
               </div>
               <div className={styles.pHead}>
                 <div className={styles.pBrand}>
-                  <span className={styles.pLogo}>H</span>
+                  {logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={logoUrl} alt="" className={styles.pLogo} />
+                  ) : (
+                    <span className={styles.pLogo}>H</span>
+                  )}
                   <span>Huvan Café</span>
-                </div>
-                <div className={styles.pChips}>
-                  <span className={styles.pChipActive}>Coffee</span>
-                  <span>Breakfast</span>
-                  <span>Desserts</span>
+                  <svg className={styles.pMoon} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.800Z" /></svg>
                 </div>
               </div>
-              {PREVIEW.map((cat) => (
-                <div key={cat.name} className={styles.pSection}>
-                  <div className={styles.pCat}>{cat.name}</div>
-                  {cat.items.map((it) => (
-                    <div key={it.name} className={styles.pItem}>
-                      <div className={styles.pText}>
-                        <div className={styles.pName}>{it.name}</div>
-                        <div className={styles.pDesc}>{it.desc}</div>
-                      </div>
-                      <div className={styles.pPrice}>{it.price}</div>
-                    </div>
-                  ))}
+              <div className={styles.pTabs}>
+                {PREVIEW_TABS.map((t, i) => (
+                  <span key={t} className={i === 0 ? styles.pChipActive : undefined}>{t}</span>
+                ))}
+              </div>
+              <div className={styles.pBody}>
+                <div className={styles.pBanner}>
+                  <span>MILKSHAKES</span>
                 </div>
-              ))}
+                {PREVIEW_ITEMS.map((it) => (
+                  <div key={it.name} className={styles.pItem}>
+                    <div className={styles.pText}>
+                      <div className={styles.pName}>
+                        {it.name}
+                        {it.badge && <Badge kind={it.badge} />}
+                      </div>
+                      {it.desc && <div className={styles.pDesc}>{it.desc}</div>}
+                    </div>
+                    <div className={styles.pPrice}>{it.price} MVR</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -167,26 +188,39 @@ export default async function MarketingHome() {
       <section className={styles.featured}>
         <div className={styles.featHead}>
           <h2>Top menus on Even</h2>
-          <span>Sample restaurants</span>
+          <span>{resolved.length > 0 ? "Hand-picked menus" : "Sample restaurants"}</span>
         </div>
         <div className={styles.featGrid}>
-          {FEATURED.map((r) => (
-            <article key={r.name} className={styles.featCard}>
+          {resolved.map((r) => (
+            <article key={r.url} className={styles.featCard}>
+              <div className={styles.featTop}>
+                {r.logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={r.logo} alt="" className={styles.featLogo} />
+                ) : (
+                  <span className={styles.featLogo}>{r.name.charAt(0).toUpperCase()}</span>
+                )}
+                <div>
+                  <div className={styles.featName}>{r.name}</div>
+                  <div className={styles.featDesc}>
+                    <span className={styles.liveDot} /> Live menu
+                  </div>
+                </div>
+              </div>
+              <a href={r.url} target="_blank" rel="noreferrer" className={styles.featLink}>
+                View menu &rarr;
+              </a>
+            </article>
+          ))}
+          {fillers.map((r) => (
+            <article key={r.name} className={`${styles.featCard} ${styles.featSample}`}>
               <div className={styles.featTop}>
                 <span className={styles.featLogo}>{r.initial}</span>
                 <div>
                   <div className={styles.featName}>{r.name}</div>
-                  <div className={styles.featDesc}>{r.desc}</div>
+                  <div className={styles.featDesc}>{r.desc} &middot; sample</div>
                 </div>
               </div>
-              <a
-                href={demoUrl ?? "/signup"}
-                target={demoUrl ? "_blank" : undefined}
-                rel="noreferrer"
-                className={styles.featLink}
-              >
-                View menu &rarr;
-              </a>
             </article>
           ))}
         </div>
