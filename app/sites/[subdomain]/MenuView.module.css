@@ -4,6 +4,7 @@
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
+  overflow-x: clip;
 }
 
 /* The restaurant name/logo scrolls away; only the category bar stays pinned. */
@@ -109,6 +110,9 @@
 }
 
 .catBanner:has(.catImage) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   aspect-ratio: 16 / 6;
   min-height: 160px;
   /* shimmer shows until the photo has loaded */
