@@ -33,9 +33,9 @@ const SAMPLE_MENUS = [
 const QR_URL = "https://huvan-cafe.even.menu";
 
 const HERO_PHOTOS = [
-  "/hero/noodles.webp",
-  "/hero/plates.webp",
-  "/hero/pasta.webp",
+  "/hero/kebab.webp",
+  "/hero/olives.webp",
+  "/hero/chicken.webp",
 ];
 
 export default async function MarketingHome() {
@@ -85,8 +85,8 @@ export default async function MarketingHome() {
               key={src}
               src={src}
               alt=""
-              width={640}
-              height={480}
+              width={1500}
+              height={844}
               loading={i === 0 ? "eager" : "lazy"}
               className={styles.heroPhoto}
               style={{ animationDelay: `${i * 5}s` }}
