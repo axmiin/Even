@@ -190,12 +190,14 @@ export async function updateItem(formData: FormData) {
   const price = parseFloat(formData.get("price") as string) || 0;
   const sold_out = formData.get("sold_out") === "on";
   const is_special = formData.get("is_special") === "on";
+  const is_popular = formData.get("is_popular") === "on";
+  const is_best_seller = formData.get("is_best_seller") === "on";
   if (!name) return;
 
   const supabase = await createClient();
   await supabase
     .from("menu_items")
-    .update({ name, description, price, sold_out, is_special })
+    .update({ name, description, price, sold_out, is_special, is_popular, is_best_seller })
     .eq("id", id);
 
   revalidatePath("/dashboard/menu");

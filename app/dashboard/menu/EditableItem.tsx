@@ -47,6 +47,12 @@ export default function EditableItem({
           <label>
             <input type="checkbox" name="is_special" defaultChecked={item.is_special} /> Chef&apos;s pick
           </label>
+          <label>
+            <input type="checkbox" name="is_popular" defaultChecked={item.is_popular} /> Popular
+          </label>
+          <label>
+            <input type="checkbox" name="is_best_seller" defaultChecked={item.is_best_seller} /> Best Seller
+          </label>
         </div>
         <div className={styles.editRow}>
           <input
@@ -83,6 +89,8 @@ export default function EditableItem({
         <span className={styles.itemName} style={{ display: "block" }}>
           {item.name}
           {item.is_special && <span className={styles.tagSpecial}>Chef&apos;s pick</span>}
+          {item.is_popular && <span className={styles.tagSpecial}>Popular</span>}
+          {item.is_best_seller && <span className={styles.tagSpecial}>Best Seller</span>}
           {item.sold_out && <span className={styles.tagSold}>Sold out</span>}
         </span>
         {item.description && (

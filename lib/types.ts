@@ -31,6 +31,8 @@ export type MenuItem = {
   price: number;
   sold_out: boolean;
   is_special: boolean;
+  is_popular: boolean;
+  is_best_seller: boolean;
   sort_order: number;
 };
 
