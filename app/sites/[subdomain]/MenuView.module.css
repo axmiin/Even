@@ -109,8 +109,8 @@
 }
 
 .catBanner:has(.catImage) {
-  aspect-ratio: 16 / 5;
-  min-height: 130px;
+  aspect-ratio: 16 / 6;
+  min-height: 160px;
   /* shimmer shows until the photo has loaded */
   background: linear-gradient(100deg, var(--bg-subtle) 30%, var(--line) 50%, var(--bg-subtle) 70%) 0 0 / 200% 100%;
   animation: shimmer 1.4s linear infinite;
@@ -126,12 +126,9 @@
 
 /* No photo: a calm tinted tile instead of an empty box */
 .catPlain {
-  background: linear-gradient(135deg, var(--accent-soft), var(--bg-subtle));
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
   min-height: 72px;
-}
-
-.catPlain h2 {
-  color: var(--accent-soft-ink);
 }
 
 .catImage {
@@ -294,7 +291,7 @@
   }
 
   .catBanner:has(.catImage) {
-    min-height: 160px;
+    min-height: 190px;
   }
 
   .items {

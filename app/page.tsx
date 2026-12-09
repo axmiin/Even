@@ -1,6 +1,7 @@
 import ThemeToggle from "@/app/components/ThemeToggle";
 import { getPublicRestaurant } from "@/lib/public-menu";
 import { getPublicMenuUrl } from "@/lib/public-url";
+import qrcode from "qrcode-generator";
 import Logo from "./components/Logo";
 import styles from "./marketing.module.css";
 
@@ -23,6 +24,8 @@ const PREVIEW = [
     ],
   },
 ];
+
+const QR_URL = "https://huvan-cafe.even.menu";
 
 const HERO_PHOTOS = [
   "/hero/noodles.webp",
@@ -54,7 +57,23 @@ export default async function MarketingHome() {
         </nav>
       </header>
 
-      <section className={styles.hero}>
+      <section className={styles.heroBanner}>
+        <div className={styles.heroPhotos} aria-hidden="true">
+          {HERO_PHOTOS.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={src}
+              src={src}
+              alt=""
+              width={640}
+              height={480}
+              loading={i === 0 ? "eager" : "lazy"}
+              className={styles.heroPhoto}
+              style={{ animationDelay: `${i * 5}s` }}
+            />
+          ))}
+        </div>
+        <div className={styles.heroShade} />
         <div className={styles.heroText}>
           <div className={styles.eyebrow}>
             <span className={styles.eyebrowDot} /> Digital menus for restaurants &amp; cafés
@@ -91,21 +110,10 @@ export default async function MarketingHome() {
           </ul>
         </div>
 
+      </section>
+
+      <section className={styles.hero}>
         <div className={styles.heroVisual} aria-hidden="true">
-          <div className={`${styles.float} ${styles.floatQr}`}>
-            <Qr />
-            <div>
-              <b>Scan to view</b>
-              <span>huvan.even.menu</span>
-            </div>
-          </div>
-          <div className={`${styles.float} ${styles.floatEdit}`}>
-            <span className={styles.floatDot} />
-            <div>
-              <b>Price updated</b>
-              <span>Flat White &middot; 45 &rarr; 48</span>
-            </div>
-          </div>
           <div className={styles.phone}>
             <span className={`${styles.btnSide} ${styles.btnAction}`} />
             <span className={`${styles.btnSide} ${styles.btnVolUp}`} />
@@ -184,7 +192,7 @@ export default async function MarketingHome() {
                 </div>
               </div>
               <div className={styles.qrCard}>
-                <Qr size={64} />
+                <Qr size={72} />
                 <span>Table 4</span>
               </div>
             </div>
@@ -278,7 +286,7 @@ export default async function MarketingHome() {
           </li>
           <li className={styles.step}>
             <div className={`${styles.stepArt} ${styles.stepShare}`} aria-hidden="true">
-              <Qr size={56} />
+              <Qr size={64} />
               <div className={styles.copied}>
                 <span>huvan-cafe.even.menu</span>
                 <b>Copy</b>
@@ -312,15 +320,26 @@ export default async function MarketingHome() {
 }
 
 function Qr({ size = 44 }: { size?: number }) {
-  // Decorative QR-style glyph (not a real code).
-  const cells = "1110111100101110101000111010101101111101".split("");
+  const qr = qrcode(0, "M");
+  qr.addData(QR_URL);
+  qr.make();
+  const n = qr.getModuleCount();
+  let d = "";
+  for (let r = 0; r < n; r++)
+    for (let c = 0; c < n; c++)
+      if (qr.isDark(r, c)) d += `M${c + 2} ${r + 2}h1v1h-1z`;
   return (
-    <svg width={size} height={size} viewBox="0 0 7 7" className={styles.qr} aria-hidden="true">
-      <path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0z" fill="none" stroke="currentColor" strokeWidth="0.7" />
-      <path d="M1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1z" fill="currentColor" />
-      {cells.slice(0, 16).map((v, i) =>
-        v === "1" ? <rect key={i} x={4 + (i % 3)} y={4 + Math.floor(i / 3)} width="1" height="1" fill="currentColor" /> : null,
-      )}
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${n + 4} ${n + 4}`}
+      className={styles.qr}
+      role="img"
+      aria-label={`QR code for ${QR_URL}`}
+      shapeRendering="crispEdges"
+    >
+      <rect width={n + 4} height={n + 4} fill="#fff" />
+      <path d={d} fill="#000" />
     </svg>
   );
 }

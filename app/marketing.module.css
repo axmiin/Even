@@ -33,14 +33,80 @@
 
 /* ---------- hero ---------- */
 
+.heroBanner {
+  position: relative;
+  overflow: hidden;
+  min-height: min(620px, 80vh);
+  display: flex;
+  align-items: center;
+  color: #fff;
+  background: #1c1917;
+}
+
+.heroPhotos {
+  position: absolute;
+  inset: 0;
+}
+
+.heroPhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  animation: heroFade 15s infinite;
+}
+
+.heroPhoto:first-child {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroPhoto { animation: none; }
+  .heroPhoto:not(:first-child) { display: none; }
+}
+
+.heroShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(10, 8, 6, 0.82), rgba(10, 8, 6, 0.55) 60%, rgba(10, 8, 6, 0.35));
+}
+
+.heroBanner .heroText {
+  position: relative;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 72px 24px;
+}
+
+.heroBanner .heroText > p {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.heroBanner .eyebrow {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.heroBanner .trialNote {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.heroBanner .ctaRow :global(.btn:not(.btn-primary)) {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
 .hero {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 80px 24px 96px;
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 64px;
-  align-items: center;
+  padding: 64px 24px 96px;
+  display: flex;
+  justify-content: center;
 }
 
 .heroText h1 {
@@ -132,7 +198,7 @@
 .phone {
   position: relative;
   z-index: 1;
-  width: 292px;
+  width: min(292px, 82vw);
   padding: 5px;
   border-radius: 54px;
   /* titanium frame */
@@ -144,7 +210,7 @@
 
 .phoneScreen {
   position: relative;
-  height: 590px;
+  aspect-ratio: 272 / 590;
   overflow: hidden;
   border-radius: 49px;
   border: 5px solid #0a0a0a;
@@ -767,52 +833,6 @@
   font-weight: 700;
 }
 
-/* ---------- hero floating cards ---------- */
-
-.float {
-  position: absolute;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: var(--shadow-lg);
-  text-align: left;
-  font-size: 12.5px;
-}
-
-.float b {
-  display: block;
-  font-weight: 600;
-}
-
-.float span {
-  color: var(--muted);
-  font-size: 11.5px;
-}
-
-.floatQr {
-  left: -40px;
-  top: 38%;
-}
-
-.floatEdit {
-  right: -8px;
-  bottom: 14%;
-}
-
-.floatDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--success);
-  box-shadow: 0 0 0 4px var(--success-soft);
-  flex-shrink: 0;
-}
-
 /* ---------- final cta ---------- */
 
 .finalCta {
@@ -867,11 +887,17 @@
 }
 
 @media (max-width: 880px) {
-  .hero {
-    grid-template-columns: 1fr;
-    padding: 56px 24px 72px;
-    gap: 56px;
+  .heroBanner .heroText {
     text-align: center;
+    padding: 56px 24px;
+  }
+
+  .hero {
+    padding: 48px 24px 72px;
+  }
+
+  .heroShade {
+    background: rgba(10, 8, 6, 0.62);
   }
 
   .heroText > p {
@@ -904,20 +930,9 @@
     width: 100%;
   }
 
-  .phoneScreen {
-    height: 500px;
-  }
 }
 
 @media (max-width: 480px) {
-  .floatQr {
-    display: none;
-  }
-
-  .floatEdit {
-    right: 0;
-  }
-
   .ctaRow :global(.btn) {
     width: 100%;
   }
