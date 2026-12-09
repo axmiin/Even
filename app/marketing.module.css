@@ -36,7 +36,7 @@
 .heroBanner {
   position: relative;
   overflow: hidden;
-  min-height: min(620px, 80vh);
+  min-height: clamp(220px, 34vw, 340px);
   display: flex;
   align-items: center;
   color: #fff;
@@ -70,7 +70,7 @@
 .heroShade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(10, 8, 6, 0.82), rgba(10, 8, 6, 0.55) 60%, rgba(10, 8, 6, 0.35));
+  background: linear-gradient(180deg, rgba(10, 8, 6, 0.55), rgba(10, 8, 6, 0.78));
 }
 
 .heroBanner .heroText {
@@ -78,7 +78,19 @@
   max-width: 1120px;
   width: 100%;
   margin: 0 auto;
-  padding: 72px 24px;
+  padding: 48px 24px;
+}
+
+.heroBanner .heroText h1 {
+  margin: 0;
+  max-width: 760px;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+}
+
+.intro {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 24px 0;
 }
 
 .heroBanner .heroText > p {
@@ -86,6 +98,7 @@
 }
 
 .heroBanner .eyebrow {
+  margin-bottom: 16px;
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
   border-color: rgba(255, 255, 255, 0.28);
@@ -889,15 +902,20 @@
 @media (max-width: 880px) {
   .heroBanner .heroText {
     text-align: center;
-    padding: 56px 24px;
+    padding: 40px 24px;
   }
 
   .hero {
-    padding: 48px 24px 72px;
+    padding: 40px 24px 72px;
+  }
+
+  .intro {
+    text-align: center;
+    padding-top: 32px;
   }
 
   .heroShade {
-    background: rgba(10, 8, 6, 0.62);
+    background: rgba(10, 8, 6, 0.7);
   }
 
   .heroText > p {
