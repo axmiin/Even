@@ -186,6 +186,12 @@ export default function MenuView({
                     {item.is_best_seller && !item.sold_out && (
                       <span className={styles.special}>Best Seller</span>
                     )}
+                    {item.is_popular && !item.sold_out && (
+                      <span className={styles.special}>Popular</span>
+                    )}
+                    {item.is_best_seller && !item.sold_out && (
+                      <span className={styles.special}>Best seller</span>
+                    )}
                     {item.sold_out && <span className={styles.soldTag}>Sold out</span>}
                   </div>
                   {item.description && (

@@ -51,6 +51,12 @@ export default function EditableItem({
             <input type="checkbox" name="is_popular" defaultChecked={item.is_popular} /> Popular
           </label>
           <label>
+            <input type="checkbox" name="is_best_seller" defaultChecked={item.is_best_seller} /> Best seller
+          </label>
+          <label>
+            <input type="checkbox" name="is_popular" defaultChecked={item.is_popular} /> Popular
+          </label>
+          <label>
             <input type="checkbox" name="is_best_seller" defaultChecked={item.is_best_seller} /> Best Seller
           </label>
         </div>
@@ -91,6 +97,8 @@ export default function EditableItem({
           {item.is_special && <span className={styles.tagSpecial}>Chef&apos;s pick</span>}
           {item.is_popular && <span className={styles.tagSpecial}>Popular</span>}
           {item.is_best_seller && <span className={styles.tagSpecial}>Best Seller</span>}
+          {item.is_popular && <span className={styles.tagSpecial}>Popular</span>}
+          {item.is_best_seller && <span className={styles.tagSpecial}>Best seller</span>}
           {item.sold_out && <span className={styles.tagSold}>Sold out</span>}
         </span>
         {item.description && (
