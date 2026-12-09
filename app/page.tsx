@@ -57,6 +57,7 @@ export default async function MarketingHome() {
         </nav>
       </header>
 
+      <div className={styles.heroWrap}>
       <section className={styles.heroBanner}>
         <div className={styles.heroPhotos} aria-hidden="true">
           {HERO_PHOTOS.map((src, i) => (
@@ -113,8 +114,6 @@ export default async function MarketingHome() {
             <li>Set up in minutes</li>
           </ul>
       </section>
-
-      <section className={styles.hero}>
         <div className={styles.heroVisual} aria-hidden="true">
           <div className={styles.phone}>
             <span className={`${styles.btnSide} ${styles.btnAction}`} />
@@ -140,21 +139,6 @@ export default async function MarketingHome() {
                   <span>Desserts</span>
                 </div>
               </div>
-              <div className={styles.pBanner}>
-                {HERO_PHOTOS.map((src, i) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={src}
-                    src={src}
-                    alt=""
-                    width={640}
-                    height={480}
-                    loading={i === 0 ? "eager" : "lazy"}
-                    className={styles.pPhoto}
-                    style={{ animationDelay: `${i * 5}s` }}
-                  />
-                ))}
-              </div>
               {PREVIEW.map((cat) => (
                 <div key={cat.name} className={styles.pSection}>
                   <div className={styles.pCat}>{cat.name}</div>
@@ -172,7 +156,8 @@ export default async function MarketingHome() {
             </div>
           </div>
         </div>
-      </section>
+      </div>
+
 
       <section className={styles.section}>
         <div className={styles.sectionHead}>

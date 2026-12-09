@@ -99,12 +99,52 @@
   border-color: rgba(255, 255, 255, 0.28);
 }
 
-.hero {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 64px 24px 96px;
-  display: flex;
-  justify-content: center;
+/* Banner + intro + phone share one stage; the phone straddles the banner's bottom edge. */
+.heroWrap {
+  --hero-h: clamp(240px, 36vw, 380px);
+  --phone-w: 196px; /* 67% of the original 292px */
+  --phone-h: 414px;
+  position: relative;
+  width: calc(100% - 48px);
+  max-width: 1072px;
+  margin: 0 auto 72px;
+}
+
+.heroWrap .heroBanner {
+  width: 100%;
+  margin: 16px 0 0;
+}
+
+.heroWrap .intro {
+  padding: 32px 0 0;
+  margin: 0;
+  max-width: none;
+}
+
+.heroWrap .intro > * {
+  max-width: calc(100% - var(--phone-w) - 56px);
+}
+
+.heroWrap .intro > p { max-width: 520px; }
+.heroWrap .intro > ul { max-width: none; }
+
+.heroWrap .heroVisual {
+  position: absolute;
+  right: 32px;
+  top: calc(16px + var(--hero-h) - var(--phone-h) / 3);
+  width: var(--phone-w);
+  z-index: 3;
+}
+
+.heroWrap .heroVisual::before { display: none; }
+
+.heroWrap .phone {
+  width: 292px;
+  zoom: 0.67;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.25),
+    0 18px 40px rgba(0, 0, 0, 0.28),
+    0 4px 10px rgba(0, 0, 0, 0.18);
 }
 
 .heroText h1 {
@@ -890,9 +930,15 @@
     padding: 0 24px 20px;
   }
 
-  .hero {
-    padding: 40px 24px 72px;
+  .heroWrap .heroVisual {
+    position: relative;
+    right: auto;
+    top: auto;
+    margin: 36px auto 0;
   }
+
+  .heroWrap .intro > * { max-width: none; }
+  .heroWrap .intro > p { max-width: 520px; }
 
   .intro {
     text-align: center;
