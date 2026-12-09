@@ -102,8 +102,8 @@
 /* Banner + intro + phone share one stage; the phone straddles the banner's bottom edge. */
 .heroWrap {
   --hero-h: clamp(240px, 36vw, 380px);
-  --phone-w: 196px; /* 67% of the original 292px */
-  --phone-h: 414px;
+  --phone-w: 280px;
+  --phone-h: 300px; /* cropped phone: top part only */
   position: relative;
   width: calc(100% - 48px);
   max-width: 1072px;
@@ -131,7 +131,7 @@
 .heroWrap .heroVisual {
   position: absolute;
   right: 32px;
-  top: calc(16px + var(--hero-h) - var(--phone-h) / 3);
+  top: calc(16px + var(--hero-h) - 140px);
   width: var(--phone-w);
   z-index: 3;
 }
@@ -139,122 +139,40 @@
 .heroWrap .heroVisual::before { display: none; }
 
 .heroWrap .phone {
-  width: 292px;
-  zoom: 0.67;
+  position: relative;
+  z-index: 1;
+  width: min(280px, 82vw);
+  height: 300px;
+  overflow: hidden;
+  padding: 8px 8px 0;
+  border-radius: 46px 46px 0 0;
+  background: #0b0b0c;
+  /* thin, subtle outer edge */
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.25),
+    0 0 0 1px #3a3a3d,
     0 18px 40px rgba(0, 0, 0, 0.28),
     0 4px 10px rgba(0, 0, 0, 0.18);
 }
 
-.heroText h1 {
-  font-size: clamp(36px, 5.4vw, 58px);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
-  margin: 0 0 20px;
-}
-
-.heroText > p {
-  font-size: 18px;
-  color: var(--muted);
-  line-height: 1.6;
-  margin: 0 0 32px;
-  max-width: 520px;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-soft-ink);
-  font-size: 13px;
-  font-weight: 500;
-  margin-bottom: 24px;
-}
-
-.eyebrowDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.ctaRow {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.trialNote {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  list-style: none;
-  padding: 0;
-  margin: 24px 0 0;
-  font-size: 13.5px;
-  color: var(--muted);
-}
-
-.trialNote li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.trialNote li::before {
-  content: "";
-  width: 14px;
-  height: 14px;
-  background: var(--accent);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-}
-
-/* ---------- phone mockup ---------- */
-
-.heroVisual {
-  position: relative;
-  display: flex;
-  justify-content: center;
-}
-
-.heroVisual::before {
+.phone::after {
   content: "";
   position: absolute;
-  inset: 8% -10% 8% -10%;
-  background: radial-gradient(closest-side, var(--accent-soft), transparent);
-  z-index: 0;
-}
-
-.phone {
-  position: relative;
-  z-index: 1;
-  width: min(292px, 82vw);
-  padding: 5px;
-  border-radius: 54px;
-  /* titanium frame */
-  background: linear-gradient(145deg, #d9d6d2, #8d8a86 45%, #c9c5c0);
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.25),
-    var(--shadow-lg);
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 70px;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+  pointer-events: none;
+  z-index: 4;
 }
 
 .phoneScreen {
   position: relative;
-  aspect-ratio: 272 / 590;
+  height: 100%;
   overflow: hidden;
-  border-radius: 49px;
-  border: 5px solid #0a0a0a;
+  border-radius: 38px 38px 0 0;
   background: var(--bg);
   color: var(--ink);
-  padding-bottom: 20px;
   text-align: left;
 }
 
@@ -263,8 +181,8 @@
   top: 9px;
   left: 50%;
   transform: translateX(-50%);
-  width: 86px;
-  height: 25px;
+  width: 84px;
+  height: 24px;
   border-radius: 999px;
   background: #000;
   z-index: 3;
@@ -275,31 +193,19 @@
   top: 12px;
   left: 0;
   right: 0;
-  padding: 0 24px;
+  padding: 0 20px 0 26px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   z-index: 2;
 }
 
 .statusIcons {
   display: flex;
-  gap: 3px;
+  gap: 5px;
   align-items: center;
-}
-
-.statusIcons i {
-  width: 12px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--ink);
-}
-
-.statusIcons i:last-child {
-  width: 18px;
-  border-radius: 3px;
 }
 
 .homeBar {
@@ -313,18 +219,6 @@
   background: var(--ink);
   opacity: 0.85;
 }
-
-.btnSide {
-  position: absolute;
-  width: 3px;
-  border-radius: 2px;
-  background: #8d8a86;
-}
-
-.btnAction { left: -3px; top: 96px; height: 24px; }
-.btnVolUp { left: -3px; top: 140px; height: 44px; }
-.btnVolDn { left: -3px; top: 194px; height: 44px; }
-.btnPower { right: -3px; top: 160px; height: 70px; }
 
 .pText {
   flex: 1;
@@ -900,6 +794,38 @@
   border-color: transparent;
 }
 
+/* ---------- address card (in steps section) ---------- */
+
+.addressCard {
+  margin-top: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  text-align: left;
+}
+
+.addressArt {
+  position: relative;
+  flex: 1;
+  min-height: 190px;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--bg-subtle);
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+  background-size: 16px 16px;
+  overflow: hidden;
+}
+
+.addressText { flex: 1; }
+.addressText h3 { font-size: 17px; font-weight: 600; margin: 0 0 6px; }
+.addressText p { font-size: 14.5px; color: var(--muted); line-height: 1.6; margin: 0; }
+
 /* ---------- footer ---------- */
 
 .footer {
@@ -908,7 +834,9 @@
   padding: 48px 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
   gap: 16px;
   flex-wrap: wrap;
   font-size: 13px;
@@ -955,9 +883,14 @@
     justify-content: center;
   }
 
-  .steps,
-  .bento {
+  .steps {
     grid-template-columns: 1fr;
+  }
+
+  .addressCard {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
   }
 
   .cardFull {

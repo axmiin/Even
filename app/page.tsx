@@ -116,16 +116,14 @@ export default async function MarketingHome() {
       </section>
         <div className={styles.heroVisual} aria-hidden="true">
           <div className={styles.phone}>
-            <span className={`${styles.btnSide} ${styles.btnAction}`} />
-            <span className={`${styles.btnSide} ${styles.btnVolUp}`} />
-            <span className={`${styles.btnSide} ${styles.btnVolDn}`} />
-            <span className={`${styles.btnSide} ${styles.btnPower}`} />
             <div className={styles.phoneScreen}>
               <span className={styles.island} />
               <div className={styles.status}>
                 <span>9:41</span>
                 <span className={styles.statusIcons}>
-                  <i /><i /><i />
+                  <svg width="15" height="10" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.8" /><rect x="4.7" y="5" width="3" height="6" rx="0.8" /><rect x="9.4" y="2.5" width="3" height="8.5" rx="0.8" /><rect x="14" y="0" width="3" height="11" rx="0.8" /></svg>
+                  <svg width="14" height="10" viewBox="0 0 16 11" fill="currentColor"><path d="M8 2.2c2.2 0 4.2.9 5.7 2.3l1-1.1A10.1 10.1 0 0 0 8 .7 10.1 10.1 0 0 0 1.3 3.4l1 1.1A8.3 8.3 0 0 1 8 2.2Zm0 3.4c1.3 0 2.5.5 3.4 1.3l1-1.1A6.9 6.9 0 0 0 8 4.1c-1.8 0-3.5.7-4.4 1.8l1 1.1c.9-.9 2.1-1.4 3.4-1.4Zm0 3.3c-.6 0-1.1.2-1.5.6L8 11l1.5-1.5c-.4-.4-.9-.6-1.5-.6Z" /></svg>
+                  <svg width="23" height="11" viewBox="0 0 26 12" fill="none"><rect x="0.5" y="0.5" width="22" height="11" rx="3.2" stroke="currentColor" opacity="0.4" /><rect x="2" y="2" width="19" height="8" rx="2" fill="currentColor" /><path d="M24 4v4c.8-.3 1.4-1.1 1.4-2S24.800 4.300 24 4Z" fill="currentColor" opacity="0.45" /></svg>
                 </span>
               </div>
               <div className={styles.pHead}>
@@ -158,80 +156,6 @@ export default async function MarketingHome() {
         </div>
       </div>
 
-
-      <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <h2>Everything a menu needs. Nothing it doesn&apos;t.</h2>
-          <p>Built for busy owners and hungry customers alike.</p>
-        </div>
-        <div className={styles.bento} aria-label="Features">
-          <article className={`${styles.card} ${styles.cardWide}`}>
-            <div className={`${styles.art} ${styles.artLink}`} aria-hidden="true">
-              <div className={styles.browser}>
-                <div className={styles.browserBar}>
-                  <i /><i /><i />
-                  <span className={styles.url}>huvan-cafe.even.menu</span>
-                </div>
-                <div className={styles.browserBody}>
-                  <span className={styles.skel} style={{ width: "40%" }} />
-                  <span className={styles.skel} style={{ width: "70%" }} />
-                  <span className={styles.skel} style={{ width: "55%" }} />
-                </div>
-              </div>
-              <div className={styles.qrCard}>
-                <Qr size={72} />
-                <span>Table 4</span>
-              </div>
-            </div>
-            <h3>Your own address</h3>
-            <p>
-              Every restaurant gets its own web address that customers can
-              bookmark, or scan from a table card. No login needed to browse.
-            </p>
-          </article>
-
-          <article className={styles.card}>
-            <div className={`${styles.art} ${styles.artEdit}`} aria-hidden="true">
-              <div className={styles.editRow}>
-                <span>Flat White</span>
-                <span className={styles.editInput}>48</span>
-              </div>
-              <div className={styles.editRow}>
-                <span>Iced Latte</span>
-                <span>50</span>
-              </div>
-              <div className={styles.csv}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v4h16v-4" /></svg>
-                menu.csv
-              </div>
-            </div>
-            <h3>Edit it yourself</h3>
-            <p>
-              Rename a dish, change a price or swap a category photo in
-              seconds. Or update the whole menu at once with a spreadsheet.
-            </p>
-          </article>
-
-          <article className={`${styles.card} ${styles.cardFull}`}>
-            <div className={`${styles.art} ${styles.artPhones}`} aria-hidden="true">
-              <MiniPhone dark={false} />
-              <MiniPhone dark />
-              <div className={styles.jump}>
-                <span className={styles.jumpActive}>Coffee</span>
-                <span>Breakfast</span>
-                <span>Desserts</span>
-              </div>
-            </div>
-            <div className={styles.cardText}>
-              <h3>Made for phones</h3>
-              <p>
-                A fast, uncluttered menu that works on any phone, in light or
-                dark mode, with categories customers can jump straight to.
-              </p>
-            </div>
-          </article>
-        </div>
-      </section>
 
       <section className={styles.section}>
         <div className={styles.sectionHead}>
@@ -273,7 +197,6 @@ export default async function MarketingHome() {
           </li>
           <li className={styles.step}>
             <div className={`${styles.stepArt} ${styles.stepShare}`} aria-hidden="true">
-              <Qr size={64} />
               <div className={styles.copied}>
                 <span>huvan-cafe.even.menu</span>
                 <b>Copy</b>
@@ -287,6 +210,32 @@ export default async function MarketingHome() {
             </p>
           </li>
         </ol>
+        <article className={styles.addressCard}>
+          <div className={styles.addressArt} aria-hidden="true">
+            <div className={styles.browser}>
+              <div className={styles.browserBar}>
+                <i /><i /><i />
+                <span className={styles.url}>huvan-cafe.even.menu</span>
+              </div>
+              <div className={styles.browserBody}>
+                <span className={styles.skel} style={{ width: "40%" }} />
+                <span className={styles.skel} style={{ width: "70%" }} />
+                <span className={styles.skel} style={{ width: "55%" }} />
+              </div>
+            </div>
+            <div className={styles.qrCard}>
+              <Qr size={72} />
+              <span>Table 4</span>
+            </div>
+          </div>
+          <div className={styles.addressText}>
+            <h3>Your own address</h3>
+            <p>
+              Every restaurant gets its own web address that customers can
+              bookmark, or scan from a table card. No login needed to browse.
+            </p>
+          </div>
+        </article>
       </section>
       <section className={styles.finalCta}>
         <h2>Ready to simplify your menu?</h2>
