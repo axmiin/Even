@@ -20,9 +20,16 @@ const PREVIEW = [
     name: "Breakfast",
     items: [
       { name: "Avocado Toast", desc: "Sourdough, chilli, lime", price: "95" },
-      { name: "Granola Bowl", desc: "Yoghurt, honey, seasonal fruit", price: "80" },
     ],
   },
+];
+
+// Sample restaurants (there is no public listing endpoint); all link to the live demo.
+const FEATURED = [
+  { name: "Huvan Café", desc: "Coffee & breakfast", initial: "H" },
+  { name: "Olive & Fig", desc: "Mediterranean", initial: "O" },
+  { name: "Ramen Ya", desc: "Japanese noodles", initial: "R" },
+  { name: "Sunday Bakery", desc: "Pastries & bread", initial: "S" },
 ];
 
 const QR_URL = "https://huvan-cafe.even.menu";
@@ -156,6 +163,34 @@ export default async function MarketingHome() {
         </div>
       </div>
 
+
+      <section className={styles.featured}>
+        <div className={styles.featHead}>
+          <h2>Top menus on Even</h2>
+          <span>Sample restaurants</span>
+        </div>
+        <div className={styles.featGrid}>
+          {FEATURED.map((r) => (
+            <article key={r.name} className={styles.featCard}>
+              <div className={styles.featTop}>
+                <span className={styles.featLogo}>{r.initial}</span>
+                <div>
+                  <div className={styles.featName}>{r.name}</div>
+                  <div className={styles.featDesc}>{r.desc}</div>
+                </div>
+              </div>
+              <a
+                href={demoUrl ?? "/signup"}
+                target={demoUrl ? "_blank" : undefined}
+                rel="noreferrer"
+                className={styles.featLink}
+              >
+                View menu &rarr;
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section className={styles.section}>
         <div className={styles.sectionHead}>

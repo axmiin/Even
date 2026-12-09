@@ -77,6 +77,73 @@
   background: linear-gradient(180deg, transparent 55%, rgba(10, 8, 6, 0.55));
 }
 
+.heroText h1 {
+  font-size: clamp(36px, 5.4vw, 58px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  margin: 0 0 20px;
+}
+
+.heroText > p {
+  font-size: 18px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0 0 32px;
+  max-width: 520px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.eyebrowDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.ctaRow {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.trialNote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.trialNote li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trialNote li::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
 .heroBanner .heroText {
   position: relative;
   max-width: 1120px;
@@ -93,17 +160,17 @@
 
 .heroBanner .eyebrow {
   margin-bottom: 0;
-  background: rgba(20, 16, 12, 0.6);
-  backdrop-filter: blur(6px);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #1c1917;
 }
 
 /* Banner + intro + phone share one stage; the phone straddles the banner's bottom edge. */
 .heroWrap {
   --hero-h: clamp(240px, 36vw, 380px);
-  --phone-w: 280px;
-  --phone-h: 300px; /* cropped phone: top part only */
+  --phone-w: 236px;
+  --phone-h: 476px; /* full phone */
   position: relative;
   width: calc(100% - 48px);
   max-width: 1072px;
@@ -116,6 +183,7 @@
 }
 
 .heroWrap .intro {
+  min-height: calc(var(--phone-h) * 2 / 3 + 8px);
   padding: 32px 0 0;
   margin: 0;
   max-width: none;
@@ -131,7 +199,7 @@
 .heroWrap .heroVisual {
   position: absolute;
   right: 32px;
-  top: calc(16px + var(--hero-h) - 140px);
+  top: calc(16px + var(--hero-h) - var(--phone-h) / 3);
   width: var(--phone-w);
   z-index: 3;
 }
@@ -141,11 +209,11 @@
 .heroWrap .phone {
   position: relative;
   z-index: 1;
-  width: min(280px, 82vw);
-  height: 300px;
+  width: min(var(--phone-w), 82vw);
+  height: var(--phone-h);
   overflow: hidden;
-  padding: 8px 8px 0;
-  border-radius: 46px 46px 0 0;
+  padding: 8px;
+  border-radius: 40px;
   background: #0b0b0c;
   /* thin, subtle outer edge */
   box-shadow:
@@ -154,23 +222,11 @@
     0 4px 10px rgba(0, 0, 0, 0.18);
 }
 
-.phone::after {
-  content: "";
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 0;
-  height: 70px;
-  background: linear-gradient(to bottom, transparent, var(--bg));
-  pointer-events: none;
-  z-index: 4;
-}
-
 .phoneScreen {
   position: relative;
   height: 100%;
   overflow: hidden;
-  border-radius: 38px 38px 0 0;
+  border-radius: 32px;
   background: var(--bg);
   color: var(--ink);
   text-align: left;
@@ -852,6 +908,94 @@
   }
 }
 
+/* ---------- featured restaurants ---------- */
+
+.featured {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px 72px;
+}
+
+.featHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.featHead h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.featHead span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.featGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.featCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface, var(--bg));
+}
+
+.featTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.featLogo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.featName {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.featDesc {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.featLink {
+  margin-top: auto;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.featLink:hover { text-decoration: underline; }
+
+@media (max-width: 960px) {
+  .featGrid { grid-template-columns: repeat(2, 1fr); }
+}
+
 @media (max-width: 880px) {
   .heroBanner .heroText {
     text-align: center;
@@ -864,6 +1008,8 @@
     top: auto;
     margin: 36px auto 0;
   }
+
+  .heroWrap .intro { min-height: 0; }
 
   .heroWrap .intro > * { max-width: none; }
   .heroWrap .intro > p { max-width: 520px; }
