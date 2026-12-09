@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { updateItem } from "./actions";
 import type { MenuItem } from "@/lib/types";
+import Badge from "@/app/components/Badge";
 import styles from "../dashboard.module.css";
 
 export default function EditableItem({
@@ -88,9 +89,9 @@ export default function EditableItem({
       <span style={{ flex: 1, minWidth: 0 }}>
         <span className={styles.itemName} style={{ display: "block" }}>
           {item.name}
-          {item.is_special && <span className={styles.tagSpecial}>Chef&apos;s pick</span>}
-          {item.is_popular && <span className={styles.tagSpecial}>Popular</span>}
-          {item.is_best_seller && <span className={styles.tagSpecial}>Best Seller</span>}
+          {item.is_special && <Badge kind="chef" />}
+          {item.is_popular && <Badge kind="popular" />}
+          {item.is_best_seller && <Badge kind="best" />}
           {item.sold_out && <span className={styles.tagSold}>Sold out</span>}
         </span>
         {item.description && (

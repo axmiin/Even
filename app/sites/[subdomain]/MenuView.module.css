@@ -295,7 +295,10 @@
   }
 
   .catBanner:has(.catImage) {
-    min-height: 190px;
+    aspect-ratio: auto;
+    height: 180px;
+    min-height: 0;
+    max-height: 180px;
   }
 
   .items {
