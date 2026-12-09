@@ -78,11 +78,11 @@ export default async function MarketingHome() {
           <div className={styles.eyebrow}>
             <span className={styles.eyebrowDot} /> Digital menus for restaurants &amp; cafés
           </div>
-          <h1>A menu your customers actually enjoy browsing.</h1>
         </div>
       </section>
 
       <section className={`${styles.heroText} ${styles.intro}`}>
+          <h1>A menu your customers actually enjoy browsing.</h1>
           <p>
             Give your restaurant a fast, clean digital menu on its own web
             address. Update dishes and prices yourself in seconds. No app

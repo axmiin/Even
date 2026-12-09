@@ -36,9 +36,9 @@
 .heroBanner {
   position: relative;
   overflow: hidden;
-  min-height: clamp(220px, 34vw, 340px);
+  min-height: clamp(240px, 36vw, 380px);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   color: #fff;
   background: #1c1917;
 }
@@ -70,7 +70,7 @@
 .heroShade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(10, 8, 6, 0.55), rgba(10, 8, 6, 0.78));
+  background: linear-gradient(180deg, transparent 55%, rgba(10, 8, 6, 0.55));
 }
 
 .heroBanner .heroText {
@@ -78,40 +78,21 @@
   max-width: 1120px;
   width: 100%;
   margin: 0 auto;
-  padding: 48px 24px;
-}
-
-.heroBanner .heroText h1 {
-  margin: 0;
-  max-width: 760px;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+  padding: 0 24px 24px;
 }
 
 .intro {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 40px 24px 0;
-}
-
-.heroBanner .heroText > p {
-  color: rgba(255, 255, 255, 0.85);
+  padding: 32px 24px 0;
 }
 
 .heroBanner .eyebrow {
-  margin-bottom: 16px;
-  background: rgba(255, 255, 255, 0.14);
+  margin-bottom: 0;
+  background: rgba(20, 16, 12, 0.6);
+  backdrop-filter: blur(6px);
   color: #fff;
   border-color: rgba(255, 255, 255, 0.28);
-}
-
-.heroBanner .trialNote {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.heroBanner .ctaRow :global(.btn:not(.btn-primary)) {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .hero {
@@ -902,7 +883,7 @@
 @media (max-width: 880px) {
   .heroBanner .heroText {
     text-align: center;
-    padding: 40px 24px;
+    padding: 0 24px 20px;
   }
 
   .hero {
@@ -912,10 +893,6 @@
   .intro {
     text-align: center;
     padding-top: 32px;
-  }
-
-  .heroShade {
-    background: rgba(10, 8, 6, 0.7);
   }
 
   .heroText > p {
