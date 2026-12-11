@@ -4,6 +4,7 @@ import { getPublicMenuUrl } from "@/lib/public-url";
 import qrcode from "qrcode-generator";
 import Badge from "./components/Badge";
 import Logo from "./components/Logo";
+import ScrollReveal from "./components/ScrollReveal";
 import styles from "./marketing.module.css";
 
 export const dynamic = "force-dynamic";
@@ -66,11 +67,12 @@ export default async function MarketingHome() {
           <Logo />
           <div className={styles.navLinks}>
             <ThemeToggle />
+            <ScrollReveal />
             <a href="/login" className="btn btn-ghost btn-sm">
               Log in
             </a>
             <a href="/signup" className="btn btn-primary btn-sm">
-              Start free trial
+              Start free
             </a>
           </div>
         </nav>
@@ -110,7 +112,7 @@ export default async function MarketingHome() {
           </p>
           <div className={styles.ctaRow}>
             <a href="/signup" className="btn btn-primary btn-lg">
-              Start your free trial
+              Start free
             </a>
             {demoUrl ? (
               <a
@@ -185,7 +187,7 @@ export default async function MarketingHome() {
       </div>
 
 
-      <section className={styles.featured}>
+      <section data-reveal className={styles.featured}>
         <div className={styles.featHead}>
           <h2>Top menus on Even</h2>
           <span>{resolved.length > 0 ? "Hand-picked menus" : "Sample restaurants"}</span>
@@ -226,7 +228,7 @@ export default async function MarketingHome() {
         </div>
       </section>
 
-      <section className={styles.section}>
+      <section data-reveal className={styles.section}>
         <div className={styles.sectionHead}>
           <h2>Up and running in minutes</h2>
         </div>
@@ -239,11 +241,11 @@ export default async function MarketingHome() {
                   huvan-cafe<em>.even.menu</em>
                 </div>
               </div>
-              <div className={styles.fakeBtn}>Start free trial</div>
+              <div className={styles.fakeBtn}>Start free</div>
             </div>
             <span className={styles.stepNum}>1</span>
             <h3>Create your account</h3>
-            <p>Pick your restaurant&apos;s address and start your free trial.</p>
+            <p>Pick your restaurant&apos;s address and start free.</p>
           </li>
           <li className={styles.step}>
             <div className={styles.stepArt} aria-hidden="true">
@@ -306,11 +308,11 @@ export default async function MarketingHome() {
           </div>
         </article>
       </section>
-      <section className={styles.finalCta}>
+      <section data-reveal className={styles.finalCta}>
         <h2>Ready to simplify your menu?</h2>
-        <p>Start your 30-day free trial today. No card required.</p>
+        <p>Start free today. No card required.</p>
         <a href="/signup" className="btn btn-lg">
-          Start free trial
+          Start free
         </a>
       </section>
 
