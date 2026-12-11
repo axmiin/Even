@@ -104,17 +104,13 @@ function draw(
       ctx.font = `${weight} ${sz}px ${FONT}`;
     }
   };
-  const drawLogo = (cx: number, cy: number, d: number) => {
+  // Draw the logo in its own shape: fit inside a bounded box, no crop or clip.
+  const drawLogo = (x: number, cy: number, maxW: number, maxH: number, left = false) => {
     if (!logo) return;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, d / 2, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(cx - d / 2, cy - d / 2, d, d);
-    const k = Math.max(d / logo.width, d / logo.height); // cover
-    ctx.drawImage(logo, cx - (logo.width * k) / 2, cy - (logo.height * k) / 2, logo.width * k, logo.height * k);
-    ctx.restore();
+    const k = Math.min(maxW / logo.width, maxH / logo.height);
+    const lw = logo.width * k;
+    const lh = logo.height * k;
+    ctx.drawImage(logo, left ? x : x - lw / 2, cy - lh / 2, lw, lh);
   };
   ctx.textBaseline = "middle";
 
@@ -123,7 +119,7 @@ function draw(
     const tw = W - tx - W * 0.08;
     ctx.textAlign = "left";
     const d = H * 0.2;
-    drawLogo(tx + d / 2, H * (0.27), d);
+    drawLogo(tx, H * 0.27, Math.min(tw, d * 2), d, true);
     const dy = hasLogo ? 0.14 : 0;
     ctx.fillStyle = text;
     fit(name, 800, W * 0.07, tw);
@@ -140,7 +136,7 @@ function draw(
   }
 
   ctx.textAlign = "center";
-  if (hasLogo) drawLogo(W / 2, H * (sq ? 0.105 : 0.095), W * (sq ? 0.12 : 0.15));
+  if (hasLogo) drawLogo(W / 2, H * (sq ? 0.105 : 0.095), W * (sq ? 0.3 : 0.4), W * (sq ? 0.12 : 0.15));
   const ny = hasLogo ? (sq ? 0.215 : 0.2) : sq ? 0.12 : 0.14;
   const ry = hasLogo ? (sq ? 0.265 : 0.245) : sq ? 0.185 : 0.2;
   ctx.fillStyle = text;
@@ -303,13 +299,26 @@ export default function QrCard({ url, name, logoUrl }: { url: string; name: stri
             }}
           />
         ))}
-        <input
-          type="color"
-          value={bg}
-          onChange={(e) => setBg(e.target.value)}
+        <label
           aria-label="Custom background colour"
-          style={{ width: 36, height: 28, padding: 0, border: "none", background: "none" }}
-        />
+          style={{
+            position: "relative",
+            width: 28,
+            height: 28,
+            borderRadius: "50%",
+            background: "conic-gradient(red, yellow, lime, aqua, blue, magenta, red)",
+            border: "1px solid var(--border)",
+            cursor: "pointer",
+            overflow: "hidden",
+          }}
+        >
+          <input
+            type="color"
+            value={bg}
+            onChange={(e) => setBg(e.target.value)}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer" }}
+          />
+        </label>
       </div>
       <div style={{ margin: "20px 0", display: "flex", justifyContent: "center" }}>
         <canvas
