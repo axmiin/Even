@@ -39,7 +39,7 @@ export default async function SettingsPage() {
         <LogoUpload restaurantId={restaurant.id} currentUrl={restaurant.logo_url} />
       </section>
 
-      <QrCard url={publicUrl} name={restaurant.name} />
+      <QrCard url={publicUrl} name={restaurant.name} logoUrl={restaurant.logo_url} />
 
       <form action={updateRestaurantProfile} className={`card ${styles.settingsCard}`}>
         <h2>Restaurant details</h2>
