@@ -4,12 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import qrcode from "qrcode-generator";
 import styles from "../dashboard.module.css";
 
-// Print layouts in millimetres. Rendered at 300 dpi.
+// Orientations, in millimetres. Rendered at 300 dpi.
 const LAYOUTS = {
-  tent: { label: "Table tent (A6)", w: 105, h: 148 },
-  sticker: { label: "Sticker (80 mm)", w: 80, h: 80 },
-  a5: { label: "Poster A5", w: 148, h: 210 },
-  a4: { label: "Poster A4", w: 210, h: 297 },
+  portrait: { label: "Portrait", w: 148, h: 210 },
+  landscape: { label: "Landscape", w: 210, h: 148 },
+  square: { label: "Square", w: 120, h: 120 },
 } as const;
 type LayoutKey = keyof typeof LAYOUTS;
 
@@ -33,26 +32,24 @@ function draw(canvas: HTMLCanvasElement, key: LayoutKey, url: string, name: stri
   qr.make();
   const n = qr.getModuleCount();
   const quiet = 4; // modules of quiet zone, per spec
-  const sticker = key === "sticker";
-  const qrBox = Math.floor((sticker ? W * 0.84 : W * 0.72) / (n + quiet * 2)) * (n + quiet * 2);
-  const cell = qrBox / (n + quiet * 2);
-  const qx = Math.round((W - qrBox) / 2);
-  const qy = sticker ? Math.round((H - qrBox) / 2) : Math.round(H * 0.3);
+  const total = n + quiet * 2;
+  const shown = url.replace(/^https?:\/\//, "");
+  const land = key === "landscape";
+  const sq = key === "square";
+
+  // QR box size and position per orientation.
+  const target = land ? H * 0.8 : sq ? W * 0.52 : W * 0.72;
+  const cell = Math.floor(target / total);
+  const qrBox = cell * total;
+  const qx = land ? Math.round(W * 0.06) : Math.round((W - qrBox) / 2);
+  const qy = land ? Math.round((H - qrBox) / 2) : Math.round(sq ? H * 0.26 : H * 0.3);
 
   ctx.fillStyle = "#000";
   for (let r = 0; r < n; r++)
     for (let c = 0; c < n; c++)
       if (qr.isDark(r, c))
-        ctx.fillRect(
-          Math.round(qx + (c + quiet) * cell),
-          Math.round(qy + (r + quiet) * cell),
-          Math.ceil(cell),
-          Math.ceil(cell),
-        );
+        ctx.fillRect(qx + (c + quiet) * cell, qy + (r + quiet) * cell, cell, cell);
 
-  if (sticker) return;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
   const fit = (text: string, weight: number, size: number, max: number) => {
     let s = size;
     ctx.font = `${weight} ${s}px ${FONT}`;
@@ -61,17 +58,39 @@ function draw(canvas: HTMLCanvasElement, key: LayoutKey, url: string, name: stri
       ctx.font = `${weight} ${s}px ${FONT}`;
     }
   };
+  ctx.textBaseline = "middle";
+
+  if (land) {
+    // Text column to the right of the code.
+    const tx = qx + qrBox + W * 0.04;
+    const tw = W - tx - W * 0.06;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#1c1917";
+    fit(name, 800, W * 0.07, tw);
+    ctx.fillText(name, tx, H * 0.34);
+    ctx.fillStyle = ACCENT;
+    ctx.fillRect(tx, H * 0.43, W * 0.1, Math.max(6, H * 0.006));
+    ctx.fillStyle = "#1c1917";
+    fit("Scan to view our menu", 600, W * 0.045, tw);
+    ctx.fillText("Scan to view our menu", tx, H * 0.54);
+    ctx.fillStyle = "#57534e";
+    fit(shown, 500, W * 0.03, tw);
+    ctx.fillText(shown, tx, H * 0.63);
+    return;
+  }
+
+  ctx.textAlign = "center";
   ctx.fillStyle = "#1c1917";
   fit(name, 800, W * 0.085, W * 0.86);
-  ctx.fillText(name, W / 2, H * 0.14);
+  ctx.fillText(name, W / 2, H * (sq ? 0.12 : 0.14));
   ctx.fillStyle = ACCENT;
-  ctx.fillRect(W / 2 - W * 0.06, H * 0.2, W * 0.12, Math.max(6, H * 0.004));
+  ctx.fillRect(W / 2 - W * 0.06, H * (sq ? 0.185 : 0.2), W * 0.12, Math.max(6, H * 0.004));
   ctx.fillStyle = "#1c1917";
   fit("Scan to view our menu", 600, W * 0.06, W * 0.86);
-  ctx.fillText("Scan to view our menu", W / 2, qy + qrBox + H * 0.06);
+  ctx.fillText("Scan to view our menu", W / 2, qy + qrBox + H * (sq ? 0.07 : 0.06));
   ctx.fillStyle = "#57534e";
-  fit(url.replace(/^https?:\/\//, ""), 500, W * 0.038, W * 0.86);
-  ctx.fillText(url.replace(/^https?:\/\//, ""), W / 2, qy + qrBox + H * 0.115);
+  fit(shown, 500, W * 0.038, W * 0.86);
+  ctx.fillText(shown, W / 2, qy + qrBox + H * (sq ? 0.135 : 0.115));
 }
 
 function dataUrlToBytes(dataUrl: string) {
@@ -133,7 +152,7 @@ function save(blob: Blob, filename: string) {
 }
 
 export default function QrCard({ url, name }: { url: string; name: string }) {
-  const [layout, setLayout] = useState<LayoutKey>("tent");
+  const [layout, setLayout] = useState<LayoutKey>("portrait");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const slug = useMemo(
     () => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "menu",
@@ -168,7 +187,7 @@ export default function QrCard({ url, name }: { url: string; name: string }) {
       <h2>QR code</h2>
       <p>Print it and place it on tables, windows or receipts. It always opens your live menu.</p>
       <label htmlFor="qr-layout" className="label">
-        Print size
+        Orientation
       </label>
       <select
         id="qr-layout"
@@ -188,7 +207,7 @@ export default function QrCard({ url, name }: { url: string; name: string }) {
           aria-label={`QR code print preview linking to ${url}`}
           style={{
             width: "100%",
-            maxWidth: 260,
+            maxWidth: layout === "landscape" ? 360 : 260,
             aspectRatio: `${w} / ${h}`,
             border: "1px solid var(--border)",
             borderRadius: 8,
