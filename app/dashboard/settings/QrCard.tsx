@@ -75,13 +75,13 @@ function draw(
   const sq = key === "square";
   const hasLogo = !!logo;
 
-  const target = land ? H * 0.74 : sq ? W * (hasLogo ? 0.47 : 0.52) : W * (hasLogo ? 0.68 : 0.72);
+  const target = land ? H * 0.74 : sq ? W * (hasLogo ? 0.56 : 0.52) : W * (hasLogo ? 0.68 : 0.72);
   const cell = Math.floor(target / total);
   const qrBox = cell * total;
   const qx = land ? Math.round(W * 0.08) : Math.round((W - qrBox) / 2);
   const qy = land
     ? Math.round((H - qrBox) / 2)
-    : Math.round(H * (sq ? (hasLogo ? 0.31 : 0.26) : hasLogo ? 0.29 : 0.3));
+    : Math.round(H * (sq ? (hasLogo ? 0.235 : 0.26) : hasLogo ? 0.29 : 0.3));
 
   // Rounded outline sits on the edge of the quiet zone, so it never touches the code.
   ctx.strokeStyle = fg;
@@ -105,12 +105,19 @@ function draw(
     }
   };
   // Draw the logo in its own shape: fit inside a bounded box, no crop or clip.
-  const drawLogo = (x: number, cy: number, maxW: number, maxH: number, left = false) => {
-    if (!logo) return;
+  const drawLogo = (x: number, cy: number, maxW: number, maxH: number, left = false): number => {
+    if (!logo) return 0;
     const k = Math.min(maxW / logo.width, maxH / logo.height);
     const lw = logo.width * k;
     const lh = logo.height * k;
-    ctx.drawImage(logo, left ? x : x - lw / 2, cy - lh / 2, lw, lh);
+    const lx = left ? x : x - lw / 2;
+    // Keep the logo's own shape; soften the corners of rectangular or square logos.
+    ctx.save();
+    rr(ctx, lx, cy - lh / 2, lw, lh, Math.min(lw, lh) * 0.16);
+    ctx.clip();
+    ctx.drawImage(logo, lx, cy - lh / 2, lw, lh);
+    ctx.restore();
+    return lw;
   };
   ctx.textBaseline = "middle";
 
@@ -122,7 +129,7 @@ function draw(
     drawLogo(tx, H * 0.27, Math.min(tw, d * 2), d, true);
     const dy = hasLogo ? 0.14 : 0;
     ctx.fillStyle = text;
-    fit(name, 800, W * 0.07, tw);
+    fit(name, 800, W * 0.045, tw);
     ctx.fillText(name, tx, H * (0.34 + dy));
     ctx.fillStyle = rule;
     ctx.fillRect(tx, H * (0.43 + dy), W * 0.1, Math.max(6, H * 0.006));
@@ -136,20 +143,35 @@ function draw(
   }
 
   ctx.textAlign = "center";
-  if (hasLogo) drawLogo(W / 2, H * (sq ? 0.105 : 0.095), W * (sq ? 0.3 : 0.4), W * (sq ? 0.12 : 0.15));
-  const ny = hasLogo ? (sq ? 0.215 : 0.2) : sq ? 0.12 : 0.14;
-  const ry = hasLogo ? (sq ? 0.265 : 0.245) : sq ? 0.185 : 0.2;
+  const ny = hasLogo ? (sq ? 0.118 : 0.2) : sq ? 0.12 : 0.14;
+  const ry = hasLogo ? (sq ? 0.195 : 0.245) : sq ? 0.185 : 0.2;
   ctx.fillStyle = text;
-  fit(name, 800, W * (sq ? 0.075 : 0.085), W * 0.8);
-  ctx.fillText(name, W / 2, H * ny);
+  // Name is the same size as the caption (it only shrinks if it would not fit).
+  fit(name, 800, W * 0.06, sq && hasLogo ? W * 0.55 : W * 0.8);
+  if (sq && hasLogo) {
+    // Square: logo on the left, on the same row as the name.
+    const lh = W * 0.11;
+    const k = Math.min((W * 0.2) / logo!.width, lh / logo!.height);
+    const lw = logo!.width * k;
+    const gap = W * 0.03;
+    const nw = ctx.measureText(name).width;
+    const x0 = (W - (lw + gap + nw)) / 2;
+    drawLogo(x0, H * ny, W * 0.2, lh, true);
+    ctx.textAlign = "left";
+    ctx.fillText(name, x0 + lw + gap, H * ny);
+    ctx.textAlign = "center";
+  } else {
+    if (hasLogo) drawLogo(W / 2, H * 0.095, W * 0.4, W * 0.15);
+    ctx.fillText(name, W / 2, H * ny);
+  }
   ctx.fillStyle = rule;
   ctx.fillRect(W / 2 - W * 0.06, H * ry, W * 0.12, Math.max(6, H * 0.004));
   ctx.fillStyle = text;
   fit("Scan to view our menu", 600, W * 0.06, W * 0.8);
-  ctx.fillText("Scan to view our menu", W / 2, qy + qrBox + H * (sq ? 0.07 : hasLogo ? 0.055 : 0.06));
+  ctx.fillText("Scan to view our menu", W / 2, qy + qrBox + H * (sq ? (hasLogo ? 0.065 : 0.07) : hasLogo ? 0.055 : 0.06));
   ctx.fillStyle = muted;
   fit(shown, 500, W * 0.038, W * 0.8);
-  ctx.fillText(shown, W / 2, qy + qrBox + H * (sq ? 0.135 : hasLogo ? 0.105 : 0.115));
+  ctx.fillText(shown, W / 2, qy + qrBox + H * (sq ? (hasLogo ? 0.125 : 0.135) : hasLogo ? 0.105 : 0.115));
 }
 
 function dataUrlToBytes(dataUrl: string) {
