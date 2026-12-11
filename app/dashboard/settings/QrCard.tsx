@@ -17,15 +17,52 @@ const px = (mm: number) => Math.round((mm / 25.4) * DPI);
 const ACCENT = "#c2410c";
 const FONT = '"Plus Jakarta Sans", system-ui, sans-serif';
 
-function draw(canvas: HTMLCanvasElement, key: LayoutKey, url: string, name: string) {
+function luminance(hex: string) {
+  const v = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+}
+
+const SWATCHES = ["#ffffff", "#fff7ed", "#f5f5f4", "#fde68a", "#c2410c", "#1c1917"];
+
+function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+function draw(
+  canvas: HTMLCanvasElement,
+  key: LayoutKey,
+  url: string,
+  name: string,
+  bg: string,
+  logo: HTMLImageElement | null,
+) {
   const { w, h } = LAYOUTS[key];
   const W = px(w);
   const H = px(h);
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#fff";
+  // Black on light backgrounds, white when the colour is dark enough that black would not scan.
+  const dark = luminance(bg) < 0.18;
+  const fg = dark ? "#ffffff" : "#000000";
+  const text = dark ? "#ffffff" : "#1c1917";
+  const muted = dark ? "rgba(255,255,255,0.75)" : "#57534e";
+  const rule = dark ? "#ffffff" : ACCENT;
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
+
+  // Card outline.
+  const inset = Math.round(Math.min(W, H) * 0.03);
+  ctx.strokeStyle = fg;
+  ctx.globalAlpha = 0.85;
+  ctx.lineWidth = Math.max(4, Math.round(Math.min(W, H) * 0.005));
+  rr(ctx, inset, inset, W - inset * 2, H - inset * 2, Math.min(W, H) * 0.045);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
 
   const qr = qrcode(0, "Q");
   qr.addData(url);
@@ -36,61 +73,87 @@ function draw(canvas: HTMLCanvasElement, key: LayoutKey, url: string, name: stri
   const shown = url.replace(/^https?:\/\//, "");
   const land = key === "landscape";
   const sq = key === "square";
+  const hasLogo = !!logo;
 
-  // QR box size and position per orientation.
-  const target = land ? H * 0.8 : sq ? W * 0.52 : W * 0.72;
+  const target = land ? H * 0.74 : sq ? W * (hasLogo ? 0.47 : 0.52) : W * (hasLogo ? 0.68 : 0.72);
   const cell = Math.floor(target / total);
   const qrBox = cell * total;
-  const qx = land ? Math.round(W * 0.06) : Math.round((W - qrBox) / 2);
-  const qy = land ? Math.round((H - qrBox) / 2) : Math.round(sq ? H * 0.26 : H * 0.3);
+  const qx = land ? Math.round(W * 0.08) : Math.round((W - qrBox) / 2);
+  const qy = land
+    ? Math.round((H - qrBox) / 2)
+    : Math.round(H * (sq ? (hasLogo ? 0.31 : 0.26) : hasLogo ? 0.29 : 0.3));
 
-  ctx.fillStyle = "#000";
+  // Rounded outline sits on the edge of the quiet zone, so it never touches the code.
+  ctx.strokeStyle = fg;
+  ctx.lineWidth = Math.max(4, Math.round(cell * 0.45));
+  const half = ctx.lineWidth / 2;
+  rr(ctx, qx + half, qy + half, qrBox - ctx.lineWidth, qrBox - ctx.lineWidth, cell * 3);
+  ctx.stroke();
+
+  ctx.fillStyle = fg;
   for (let r = 0; r < n; r++)
     for (let c = 0; c < n; c++)
       if (qr.isDark(r, c))
         ctx.fillRect(qx + (c + quiet) * cell, qy + (r + quiet) * cell, cell, cell);
 
-  const fit = (text: string, weight: number, size: number, max: number) => {
-    let s = size;
-    ctx.font = `${weight} ${s}px ${FONT}`;
-    while (ctx.measureText(text).width > max && s > 20) {
-      s -= 4;
-      ctx.font = `${weight} ${s}px ${FONT}`;
+  const fit = (t: string, weight: number, size: number, max: number) => {
+    let sz = size;
+    ctx.font = `${weight} ${sz}px ${FONT}`;
+    while (ctx.measureText(t).width > max && sz > 20) {
+      sz -= 4;
+      ctx.font = `${weight} ${sz}px ${FONT}`;
     }
+  };
+  const drawLogo = (cx: number, cy: number, d: number) => {
+    if (!logo) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, d / 2, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(cx - d / 2, cy - d / 2, d, d);
+    const k = Math.max(d / logo.width, d / logo.height); // cover
+    ctx.drawImage(logo, cx - (logo.width * k) / 2, cy - (logo.height * k) / 2, logo.width * k, logo.height * k);
+    ctx.restore();
   };
   ctx.textBaseline = "middle";
 
   if (land) {
-    // Text column to the right of the code.
     const tx = qx + qrBox + W * 0.04;
-    const tw = W - tx - W * 0.06;
+    const tw = W - tx - W * 0.08;
     ctx.textAlign = "left";
-    ctx.fillStyle = "#1c1917";
+    const d = H * 0.2;
+    drawLogo(tx + d / 2, H * (0.27), d);
+    const dy = hasLogo ? 0.14 : 0;
+    ctx.fillStyle = text;
     fit(name, 800, W * 0.07, tw);
-    ctx.fillText(name, tx, H * 0.34);
-    ctx.fillStyle = ACCENT;
-    ctx.fillRect(tx, H * 0.43, W * 0.1, Math.max(6, H * 0.006));
-    ctx.fillStyle = "#1c1917";
+    ctx.fillText(name, tx, H * (0.34 + dy));
+    ctx.fillStyle = rule;
+    ctx.fillRect(tx, H * (0.43 + dy), W * 0.1, Math.max(6, H * 0.006));
+    ctx.fillStyle = text;
     fit("Scan to view our menu", 600, W * 0.045, tw);
-    ctx.fillText("Scan to view our menu", tx, H * 0.54);
-    ctx.fillStyle = "#57534e";
+    ctx.fillText("Scan to view our menu", tx, H * (0.54 + dy));
+    ctx.fillStyle = muted;
     fit(shown, 500, W * 0.03, tw);
-    ctx.fillText(shown, tx, H * 0.63);
+    ctx.fillText(shown, tx, H * (0.63 + dy));
     return;
   }
 
   ctx.textAlign = "center";
-  ctx.fillStyle = "#1c1917";
-  fit(name, 800, W * 0.085, W * 0.86);
-  ctx.fillText(name, W / 2, H * (sq ? 0.12 : 0.14));
-  ctx.fillStyle = ACCENT;
-  ctx.fillRect(W / 2 - W * 0.06, H * (sq ? 0.185 : 0.2), W * 0.12, Math.max(6, H * 0.004));
-  ctx.fillStyle = "#1c1917";
-  fit("Scan to view our menu", 600, W * 0.06, W * 0.86);
-  ctx.fillText("Scan to view our menu", W / 2, qy + qrBox + H * (sq ? 0.07 : 0.06));
-  ctx.fillStyle = "#57534e";
-  fit(shown, 500, W * 0.038, W * 0.86);
-  ctx.fillText(shown, W / 2, qy + qrBox + H * (sq ? 0.135 : 0.115));
+  if (hasLogo) drawLogo(W / 2, H * (sq ? 0.105 : 0.095), W * (sq ? 0.12 : 0.15));
+  const ny = hasLogo ? (sq ? 0.215 : 0.2) : sq ? 0.12 : 0.14;
+  const ry = hasLogo ? (sq ? 0.265 : 0.245) : sq ? 0.185 : 0.2;
+  ctx.fillStyle = text;
+  fit(name, 800, W * (sq ? 0.075 : 0.085), W * 0.8);
+  ctx.fillText(name, W / 2, H * ny);
+  ctx.fillStyle = rule;
+  ctx.fillRect(W / 2 - W * 0.06, H * ry, W * 0.12, Math.max(6, H * 0.004));
+  ctx.fillStyle = text;
+  fit("Scan to view our menu", 600, W * 0.06, W * 0.8);
+  ctx.fillText("Scan to view our menu", W / 2, qy + qrBox + H * (sq ? 0.07 : hasLogo ? 0.055 : 0.06));
+  ctx.fillStyle = muted;
+  fit(shown, 500, W * 0.038, W * 0.8);
+  ctx.fillText(shown, W / 2, qy + qrBox + H * (sq ? 0.135 : hasLogo ? 0.105 : 0.115));
 }
 
 function dataUrlToBytes(dataUrl: string) {
@@ -151,9 +214,25 @@ function save(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-export default function QrCard({ url, name }: { url: string; name: string }) {
+export default function QrCard({ url, name, logoUrl }: { url: string; name: string; logoUrl?: string | null }) {
   const [layout, setLayout] = useState<LayoutKey>("portrait");
+  const [bg, setBg] = useState("#ffffff");
+  const [logo, setLogo] = useState<HTMLImageElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // Load the logo with CORS so the canvas stays exportable; skip it quietly if that fails.
+  useEffect(() => {
+    setLogo(null);
+    if (!logoUrl) return;
+    let live = true;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => live && setLogo(img);
+    img.src = logoUrl;
+    return () => {
+      live = false;
+    };
+  }, [logoUrl]);
   const slug = useMemo(
     () => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "menu",
     [name],
@@ -161,13 +240,13 @@ export default function QrCard({ url, name }: { url: string; name: string }) {
 
   useEffect(() => {
     let live = true;
-    const render = () => live && canvasRef.current && draw(canvasRef.current, layout, url, name);
+    const render = () => live && canvasRef.current && draw(canvasRef.current, layout, url, name, bg, logo);
     render();
     document.fonts?.ready.then(render);
     return () => {
       live = false;
     };
-  }, [layout, url, name]);
+  }, [layout, url, name, bg, logo]);
 
   function png() {
     canvasRef.current?.toBlob((b) => b && save(b, `${slug}-qr-${layout}.png`), "image/png");
@@ -201,6 +280,37 @@ export default function QrCard({ url, name }: { url: string; name: string }) {
           </option>
         ))}
       </select>
+      <span className="label" style={{ marginTop: 16, display: "block" }}>
+        Background colour
+      </span>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        {SWATCHES.map((c) => (
+          <button
+            key={c}
+            type="button"
+            onClick={() => setBg(c)}
+            aria-label={`Use ${c}`}
+            aria-pressed={bg === c}
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: "50%",
+              background: c,
+              border: "1px solid var(--border)",
+              outline: bg === c ? "2px solid var(--accent, #c2410c)" : "none",
+              outlineOffset: 2,
+              cursor: "pointer",
+            }}
+          />
+        ))}
+        <input
+          type="color"
+          value={bg}
+          onChange={(e) => setBg(e.target.value)}
+          aria-label="Custom background colour"
+          style={{ width: 36, height: 28, padding: 0, border: "none", background: "none" }}
+        />
+      </div>
       <div style={{ margin: "20px 0", display: "flex", justifyContent: "center" }}>
         <canvas
           ref={canvasRef}
