@@ -1,0 +1,209 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import qrcode from "qrcode-generator";
+import styles from "../dashboard.module.css";
+
+// Print layouts in millimetres. Rendered at 300 dpi.
+const LAYOUTS = {
+  tent: { label: "Table tent (A6)", w: 105, h: 148 },
+  sticker: { label: "Sticker (80 mm)", w: 80, h: 80 },
+  a5: { label: "Poster A5", w: 148, h: 210 },
+  a4: { label: "Poster A4", w: 210, h: 297 },
+} as const;
+type LayoutKey = keyof typeof LAYOUTS;
+
+const DPI = 300;
+const px = (mm: number) => Math.round((mm / 25.4) * DPI);
+const ACCENT = "#c2410c";
+const FONT = '"Plus Jakarta Sans", system-ui, sans-serif';
+
+function draw(canvas: HTMLCanvasElement, key: LayoutKey, url: string, name: string) {
+  const { w, h } = LAYOUTS[key];
+  const W = px(w);
+  const H = px(h);
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, W, H);
+
+  const qr = qrcode(0, "Q");
+  qr.addData(url);
+  qr.make();
+  const n = qr.getModuleCount();
+  const quiet = 4; // modules of quiet zone, per spec
+  const sticker = key === "sticker";
+  const qrBox = Math.floor((sticker ? W * 0.84 : W * 0.72) / (n + quiet * 2)) * (n + quiet * 2);
+  const cell = qrBox / (n + quiet * 2);
+  const qx = Math.round((W - qrBox) / 2);
+  const qy = sticker ? Math.round((H - qrBox) / 2) : Math.round(H * 0.3);
+
+  ctx.fillStyle = "#000";
+  for (let r = 0; r < n; r++)
+    for (let c = 0; c < n; c++)
+      if (qr.isDark(r, c))
+        ctx.fillRect(
+          Math.round(qx + (c + quiet) * cell),
+          Math.round(qy + (r + quiet) * cell),
+          Math.ceil(cell),
+          Math.ceil(cell),
+        );
+
+  if (sticker) return;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const fit = (text: string, weight: number, size: number, max: number) => {
+    let s = size;
+    ctx.font = `${weight} ${s}px ${FONT}`;
+    while (ctx.measureText(text).width > max && s > 20) {
+      s -= 4;
+      ctx.font = `${weight} ${s}px ${FONT}`;
+    }
+  };
+  ctx.fillStyle = "#1c1917";
+  fit(name, 800, W * 0.085, W * 0.86);
+  ctx.fillText(name, W / 2, H * 0.14);
+  ctx.fillStyle = ACCENT;
+  ctx.fillRect(W / 2 - W * 0.06, H * 0.2, W * 0.12, Math.max(6, H * 0.004));
+  ctx.fillStyle = "#1c1917";
+  fit("Scan to view our menu", 600, W * 0.06, W * 0.86);
+  ctx.fillText("Scan to view our menu", W / 2, qy + qrBox + H * 0.06);
+  ctx.fillStyle = "#57534e";
+  fit(url.replace(/^https?:\/\//, ""), 500, W * 0.038, W * 0.86);
+  ctx.fillText(url.replace(/^https?:\/\//, ""), W / 2, qy + qrBox + H * 0.115);
+}
+
+function dataUrlToBytes(dataUrl: string) {
+  const bin = atob(dataUrl.split(",")[1]);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+// Minimal single-page PDF with the page rendered as one JPEG image.
+function buildPdf(jpeg: Uint8Array, pxW: number, pxH: number, wMm: number, hMm: number) {
+  const pw = ((wMm / 25.4) * 72).toFixed(2);
+  const ph = ((hMm / 25.4) * 72).toFixed(2);
+  const enc = new TextEncoder();
+  const parts: Uint8Array[] = [];
+  const offsets: number[] = [];
+  let len = 0;
+  const push = (b: Uint8Array | string) => {
+    const u = typeof b === "string" ? enc.encode(b) : b;
+    parts.push(u);
+    len += u.length;
+  };
+  const obj = (i: number, body: string | Uint8Array[]) => {
+    offsets[i] = len;
+    push(`${i} 0 obj\n`);
+    if (typeof body === "string") push(body);
+    else body.forEach(push);
+    push("\nendobj\n");
+  };
+  push("%PDF-1.4\n");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(
+    3,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Contents 4 0 R /Resources << /XObject << /Im0 5 0 R >> >> >>`,
+  );
+  const content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  obj(4, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  obj(5, [
+    enc.encode(
+      `<< /Type /XObject /Subtype /Image /Width ${pxW} /Height ${pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`,
+    ),
+    jpeg,
+    enc.encode("\nendstream"),
+  ]);
+  const xref = len;
+  push("xref\n0 6\n0000000000 65535 f \n");
+  for (let i = 1; i <= 5; i++) push(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts as BlobPart[], { type: "application/pdf" });
+}
+
+function save(blob: Blob, filename: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+export default function QrCard({ url, name }: { url: string; name: string }) {
+  const [layout, setLayout] = useState<LayoutKey>("tent");
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const slug = useMemo(
+    () => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "menu",
+    [name],
+  );
+
+  useEffect(() => {
+    let live = true;
+    const render = () => live && canvasRef.current && draw(canvasRef.current, layout, url, name);
+    render();
+    document.fonts?.ready.then(render);
+    return () => {
+      live = false;
+    };
+  }, [layout, url, name]);
+
+  function png() {
+    canvasRef.current?.toBlob((b) => b && save(b, `${slug}-qr-${layout}.png`), "image/png");
+  }
+
+  function pdf() {
+    const c = canvasRef.current;
+    if (!c) return;
+    const { w, h } = LAYOUTS[layout];
+    const jpeg = dataUrlToBytes(c.toDataURL("image/jpeg", 0.95));
+    save(buildPdf(jpeg, c.width, c.height, w, h), `${slug}-qr-${layout}.pdf`);
+  }
+
+  const { w, h } = LAYOUTS[layout];
+  return (
+    <section className={`card ${styles.settingsCard}`}>
+      <h2>QR code</h2>
+      <p>Print it and place it on tables, windows or receipts. It always opens your live menu.</p>
+      <label htmlFor="qr-layout" className="label">
+        Print size
+      </label>
+      <select
+        id="qr-layout"
+        className="input"
+        value={layout}
+        onChange={(e) => setLayout(e.target.value as LayoutKey)}
+      >
+        {(Object.keys(LAYOUTS) as LayoutKey[]).map((k) => (
+          <option key={k} value={k}>
+            {LAYOUTS[k].label}
+          </option>
+        ))}
+      </select>
+      <div style={{ margin: "20px 0", display: "flex", justifyContent: "center" }}>
+        <canvas
+          ref={canvasRef}
+          aria-label={`QR code print preview linking to ${url}`}
+          style={{
+            width: "100%",
+            maxWidth: 260,
+            aspectRatio: `${w} / ${h}`,
+            border: "1px solid var(--border)",
+            borderRadius: 8,
+            background: "#fff",
+          }}
+        />
+      </div>
+      <div style={{ display: "flex", gap: 8 }}>
+        <button type="button" className="btn btn-primary" onClick={png}>
+          Download PNG
+        </button>
+        <button type="button" className="btn" onClick={pdf}>
+          Download PDF
+        </button>
+      </div>
+    </section>
+  );
+}

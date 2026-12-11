@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import { getOwnerRestaurant } from "@/lib/owner-data";
+import QrCard from "./QrCard";
+import { getPublicMenuUrl } from "@/lib/public-url";
 import LogoUpload from "./LogoUpload";
 import { updateRestaurantProfile } from "./actions";
 import EmptyState from "../EmptyState";
@@ -20,6 +22,8 @@ export default async function SettingsPage() {
     );
   }
 
+  const publicUrl = await getPublicMenuUrl(restaurant.subdomain);
+
   return (
     <div className={styles.narrow} style={{ maxWidth: 720 }}>
       <div className={styles.pageHead}>
@@ -34,6 +38,8 @@ export default async function SettingsPage() {
         <p>Shown at the top of your public menu. A square image works best.</p>
         <LogoUpload restaurantId={restaurant.id} currentUrl={restaurant.logo_url} />
       </section>
+
+      <QrCard url={publicUrl} name={restaurant.name} />
 
       <form action={updateRestaurantProfile} className={`card ${styles.settingsCard}`}>
         <h2>Restaurant details</h2>
