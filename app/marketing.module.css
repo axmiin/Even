@@ -1138,3 +1138,11 @@
 .pName > span { margin-left: 0; margin-right: 0; }
 .pText .pName > span { flex: none; }
 .pName { column-gap: 5px; }
+
+/* Mobile: hero image bleeds edge to edge; desktop stays on the content width. */
+@media (max-width: 880px) {
+  .heroWrap .heroBanner {
+    width: 100vw;
+    margin: 0 calc(50% - 50vw);
+  }
+}
