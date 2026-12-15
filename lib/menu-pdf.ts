@@ -18,13 +18,36 @@ type Theme = {
   caps: boolean; // uppercase category headings
 };
 
-const SANS = '"Plus Jakarta Sans", system-ui, sans-serif';
-const SERIF = 'Georgia, "Times New Roman", serif';
+const SANS = 'Poppins, system-ui, sans-serif';
+const SERIF = SANS;
+
+async function loadPoppins() {
+  if (!document.getElementById("pdf-poppins")) {
+    const l = document.createElement("link");
+    l.id = "pdf-poppins";
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap";
+    document.head.appendChild(l);
+  }
+  try {
+    await Promise.all([400, 500, 600, 700, 800].map((w) => document.fonts.load(`${w} 16px Poppins`)));
+  } catch {}
+}
+
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((res) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => res(img);
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+}
 
 export const TEMPLATES: Record<TemplateKey, Theme> = {
   classic: {
     label: "Classic",
-    blurb: "Warm cream, serif type, one column",
+    blurb: "Warm cream, centered, one column",
     bg: "#fbf6ec",
     text: "#2a2118",
     muted: "#7a6a58",
@@ -132,7 +155,15 @@ function drawLogo(ctx: CanvasRenderingContext2D, logo: HTMLImageElement, cx: num
 }
 
 export async function renderMenuPdf(input: PdfInput, key: TemplateKey): Promise<Blob> {
-  await document.fonts?.ready;
+  await loadPoppins();
+  const images = new Map<string, HTMLImageElement>();
+  await Promise.all(
+    input.categories.map(async (c) => {
+      if (!c.image_url) return;
+      const img = await loadImage(c.image_url);
+      if (img) images.set(c.id, img);
+    }),
+  );
   const t = TEMPLATES[key];
   const { name, currency, url, logo } = input;
   const cats = input.categories
@@ -142,7 +173,7 @@ export async function renderMenuPdf(input: PdfInput, key: TemplateKey): Promise<
   const PW = Math.round(W_MM * S);
   const PH = Math.round(H_MM * S);
   const M = 16 * S; // page margin
-  const footerH = 26 * S;
+  const footerH = 12 * S;
   const jpegs: Uint8Array[] = [];
 
   let canvas!: HTMLCanvasElement;
@@ -154,6 +185,7 @@ export async function renderMenuPdf(input: PdfInput, key: TemplateKey): Promise<
   let col = 0;
   let y = 0;
   let pageNo = 0;
+  let maxY = 0;
 
   const flush = () => {
     const b64 = canvas.toDataURL("image/jpeg", 0.92).split(",")[1];
@@ -212,27 +244,22 @@ export async function renderMenuPdf(input: PdfInput, key: TemplateKey): Promise<
     top = hy;
     bottom = PH - M - footerH;
 
-    // Footer: QR + call to action
-    const qs = 18 * S;
-    const fy = PH - M - qs + 4 * S;
+    // Footer: promotes the platform
     ctx.fillStyle = t.accent;
     ctx.globalAlpha = 0.5;
-    ctx.fillRect(M, fy - 4 * S, PW - 2 * M, 0.3 * S);
+    ctx.fillRect(M, PH - M - 7 * S, PW - 2 * M, 0.3 * S);
     ctx.globalAlpha = 1;
-    drawQr(ctx, url, PW - M - qs, fy, qs, key === "midnight" ? "#16130f" : "#000000", "#ffffff");
-    ctx.textAlign = "left";
-    ctx.fillStyle = t.text;
-    ctx.font = `700 ${4.2 * S}px ${t.heading}`;
-    ctx.fillText("Scan for our live menu", M, fy + 8 * S);
+    ctx.textAlign = "center";
     ctx.fillStyle = t.muted;
-    ctx.font = `500 ${3.2 * S}px ${t.body}`;
-    ctx.fillText(url.replace(/^https?:\/\//, ""), M, fy + 13 * S);
-    ctx.fillText(`All prices in ${currency}`, M, fy + 17 * S);
+    ctx.font = `500 ${3 * S}px ${t.body}`;
+    ctx.fillText("Made with Even · digital menus for restaurants", PW / 2, PH - M - 2 * S);
+    ctx.textAlign = "left";
 
     gap = 10 * S;
     colW = (PW - 2 * M - (t.columns - 1) * gap) / t.columns;
     col = 0;
     y = top;
+    maxY = top;
   };
 
   const colX = () => M + col * (colW + gap);
@@ -251,23 +278,52 @@ export async function renderMenuPdf(input: PdfInput, key: TemplateKey): Promise<
     const n = desc ? wrap(ctx, desc, colW, 2).length : 0;
     return itemFont * 1.35 + n * descFont * 1.4 + 4 * S;
   };
-  const headingH = 12 * S;
+  const bannerH = 20 * S;
+  const headingFor = (id: string) => (images.has(id) ? bannerH + 5 * S : 12 * S);
 
   newPage();
   for (const cat of cats) {
-    advance(headingH + itemHeight(cat.menu_items[0].description));
+    advance(headingFor(cat.id) + itemHeight(cat.menu_items[0].description));
     const align = t.center && t.columns === 1;
     const cx = align ? PW / 2 : colX();
-    ctx.textAlign = align ? "center" : "left";
-    ctx.fillStyle = t.accent;
-    ctx.font = `800 ${5.2 * S}px ${t.heading}`;
-    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = t.caps ? `${0.5 * S}px` : "0px";
-    y += 5.2 * S;
-    ctx.fillText(t.caps ? cat.name.toUpperCase() : cat.name, cx, y);
-    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
-    y += 2.5 * S;
-    ctx.fillRect(align ? PW / 2 - colW / 2 : colX(), y, colW, 0.3 * S);
-    y += 4.5 * S;
+    const bimg = images.get(cat.id);
+    const title = t.caps ? cat.name.toUpperCase() : cat.name;
+    const ls = ctx as CanvasRenderingContext2D & { letterSpacing: string };
+    if (bimg) {
+      const bx = align ? PW / 2 - colW / 2 : colX();
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(bx, y, colW, bannerH, 3 * S);
+      ctx.clip();
+      const k = Math.max(colW / bimg.width, bannerH / bimg.height);
+      const dw = bimg.width * k;
+      const dh = bimg.height * k;
+      ctx.drawImage(bimg, bx + (colW - dw) / 2, y + (bannerH - dh) / 2, dw, dh);
+      const g = ctx.createLinearGradient(0, y, 0, y + bannerH);
+      g.addColorStop(0, "rgba(0,0,0,0.15)");
+      g.addColorStop(1, "rgba(0,0,0,0.65)");
+      ctx.fillStyle = g;
+      ctx.fillRect(bx, y, colW, bannerH);
+      ctx.restore();
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 ${5.6 * S}px ${t.heading}`;
+      ls.letterSpacing = t.caps ? `${0.4 * S}px` : "0px";
+      ctx.fillText(title, bx + 4 * S, y + bannerH - 4.5 * S);
+      ls.letterSpacing = "0px";
+      y += bannerH + 5 * S;
+    } else {
+      ctx.textAlign = align ? "center" : "left";
+      ctx.fillStyle = t.accent;
+      ctx.font = `800 ${5.2 * S}px ${t.heading}`;
+      ls.letterSpacing = t.caps ? `${0.5 * S}px` : "0px";
+      y += 5.2 * S;
+      ctx.fillText(title, cx, y);
+      ls.letterSpacing = "0px";
+      y += 2.5 * S;
+      ctx.fillRect(align ? PW / 2 - colW / 2 : colX(), y, colW, 0.3 * S);
+      y += 4.5 * S;
+    }
 
     for (const item of cat.menu_items) {
       const h = itemHeight(item.description);
@@ -321,8 +377,30 @@ export async function renderMenuPdf(input: PdfInput, key: TemplateKey): Promise<
         }
       }
       y += 4 * S;
+      maxY = Math.max(maxY, y);
     }
     y += 3 * S;
+    maxY = Math.max(maxY, y);
+  }
+
+  // QR code once, at the end of the menu.
+  const qs = 30 * S;
+  if (maxY + qs + 14 * S > bottom) newPage();
+  {
+    const qy = bottom - qs;
+    ctx.fillStyle = t.accent;
+    ctx.globalAlpha = 0.5;
+    ctx.fillRect(M, qy - 6 * S, PW - 2 * M, 0.3 * S);
+    ctx.globalAlpha = 1;
+    drawQr(ctx, url, PW - M - qs, qy, qs, key === "midnight" ? "#16130f" : "#000000", "#ffffff");
+    ctx.textAlign = "left";
+    ctx.fillStyle = t.text;
+    ctx.font = `700 ${5 * S}px ${t.heading}`;
+    ctx.fillText("Scan for our live menu", M, qy + 11 * S);
+    ctx.fillStyle = t.muted;
+    ctx.font = `500 ${3.4 * S}px ${t.body}`;
+    ctx.fillText(url.replace(/^https?:\/\//, ""), M, qy + 17 * S);
+    ctx.fillText(`All prices in ${currency}`, M, qy + 22 * S);
   }
   flush();
   return buildPdf(jpegs, PW, PH);
