@@ -1,7 +1,8 @@
 export const dynamic = "force-dynamic";
 
-import { getOwnerRestaurant } from "@/lib/owner-data";
+import { getOwnerRestaurant, getOwnerMenu } from "@/lib/owner-data";
 import QrCard from "./QrCard";
+import MenuPdfCard from "./MenuPdfCard";
 import { getPublicMenuUrl } from "@/lib/public-url";
 import LogoUpload from "./LogoUpload";
 import { updateRestaurantProfile } from "./actions";
@@ -23,6 +24,7 @@ export default async function SettingsPage() {
   }
 
   const publicUrl = await getPublicMenuUrl(restaurant.subdomain);
+  const categories = await getOwnerMenu(restaurant.id);
 
   return (
     <div className={styles.narrow} style={{ maxWidth: 720 }}>
@@ -40,6 +42,14 @@ export default async function SettingsPage() {
       </section>
 
       <QrCard url={publicUrl} name={restaurant.name} logoUrl={restaurant.logo_url} />
+
+      <MenuPdfCard
+        url={publicUrl}
+        name={restaurant.name}
+        currency={restaurant.currency}
+        logoUrl={restaurant.logo_url}
+        categories={categories}
+      />
 
       <form action={updateRestaurantProfile} className={`card ${styles.settingsCard}`}>
         <h2>Restaurant details</h2>
